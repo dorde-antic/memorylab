@@ -1,0 +1,28 @@
+# Engineering log
+
+## M0 · Complete
+
+Start from an empty directory. Define boundaries, decisions and milestone gates. Establish offline reproducible tooling and CI, build overview and roadmap navigation, verify the shell and core isolation, then review and record acceptance. No engine behavior is authorized.
+
+### 2026-12-12 · Implementation ready, browser verification pending
+
+Created a standalone repository, strict portable core target, React overview and roadmap disclosures, CI workflow, two decision records and the M0–M9 plan. No runtime simulation or fabricated data. The roadmap and hardware model were drafted by separate agents. Reviewed module imports, event ordering, byte boundaries and serialized latency assumptions.
+
+The registry was unreachable. Reused the matching BitLab dependency graph with MemoryLab root metadata. A clean npm ci --offline --no-audit --no-fund installed 139 packages under Node 22.23.3. npm run verify passed both type checks, ESLint, Prettier, 8 Vitest tests across 2 files and the Vite production build. GitHub Actions has not run. The Node tests verify link destinations and server markup. They cannot establish interactive layout behavior.
+
+The preview server could not bind to loopback (EPERM), headless Chrome exited before rendering and browser policy blocked local files. To close M0, serve the build with npm run preview in a local environment that allows loopback. Check Overview and Roadmap links, visible focus, disclosure toggling with Enter and Space, and absence of horizontal scrolling at 375 and 1320 CSS pixels. Record results here and update ROADMAP.md. M1 remains unauthorized pending acceptance and explicit approval.
+
+### 2026-12-12 · M0 closure
+
+The user confirmed completion of the outstanding local browser verification. Together with the recorded automated checks this closes M0. The agent did not repeat the browser verification.
+
+## M1 · Implementation plan
+
+1. Extend the planned byte model to validated multi-byte requests with explicit byte order and alignment. Define portable contracts, diagnostics and exact address conversion.
+2. Build sparse RAM and inject it into a serial executor. Return per-call events and detached snapshots with exact counters.
+3. Exercise the public API from Node and independent hand traces. Review atomic failures, wide addresses, reset and import isolation.
+4. Update the shell status, guides and decisions. Run all checks and record acceptance before proceeding any further. No cache or interactive controls.
+
+### 2026-12-13 · M1 complete
+
+Implemented exact addresses, sparse RAM, validated transfers, deterministic events, reset and detached metrics. Separate RAM and QA agents supplied component and integration cases. Independent review identified malformed sequence handling. Five regression cases failed before the array guard and passed afterward. npm run verify passed both TypeScript targets, ESLint, Prettier, 96 tests and Vite build. The Node example returned 171 and 8 ticks. No remote CI run. The model serializes all requests and has no caches at this milestone. Next milestone is M2.
