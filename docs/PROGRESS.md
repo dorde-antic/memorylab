@@ -54,3 +54,10 @@ Added validated named chains, an editable example preset, an iterative driver us
 Independent work covered topology validation, nine hand-calculated integration cases and a separate Buffer comparison. Review identified redundant reads when forwarding a dirty payload through another cache. Two regression tests failed before retaining the write-back label and passed afterward. The final independent rerun covered 20,000 requests across 200 configurations with 18,908 successful operations and 1,092 atomic rejections. Data, classification, timing and isolation checks passed.
 
 npm run verify passed both type checks, lint, formatting, 215 tests and production build. The suite exercised a 4096-level chain. The three-level example finished at 879 ticks. No unresolved acceptance issues. Current limitations include equal line sizes, a linear non-inclusive topology, a single requester and serialized service. Interactive visualization remains planned for M4 and requires authorization.
+
+## M4 · Implementation plan
+
+1. Preserve the headless engine. Add a public, pure address inspection helper using its decoder. Build a controller for execution, exact form conversion, validated configuration replacement, one current snapshot and bounded event history.
+2. Replace the introductory view with the playground. Retain the roadmap. Separate the architecture draft, operation form, selectable hierarchy, address and cache inspectors, event replay and aggregate metrics. Label the committed snapshot separately from the replay cursor.
+3. Exercise configuration, controller, rendering and scaling with Node tests. Seek independent review and attempt desktop and mobile browser checks.
+4. Update the walkthrough, decisions and model boundaries. Run the full suite and record acceptance and any verification limitations before a local M4 commit. Stop before workloads.

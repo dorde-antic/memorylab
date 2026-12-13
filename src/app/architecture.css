@@ -1,0 +1,133 @@
+.arch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  background: white;
+  color: var(--ink);
+  font-size: 14px;
+}
+.arch fieldset {
+  margin: 0;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+.arch legend {
+  padding: 0;
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+}
+.arch > fieldset {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.arch > fieldset > legend {
+  float: left;
+  width: 100%;
+}
+.arch-grid,
+.arch-bar {
+  clear: both;
+}
+.arch-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+}
+.arch label,
+.arch .arch-widths legend {
+  font-weight: 500;
+  line-height: 1.35;
+  font-size: 13px;
+  color: var(--muted);
+}
+.arch input:not([type="checkbox"]),
+.arch select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  font-size: 14px;
+  min-width: 0;
+  color: var(--ink);
+}
+.arch .arch-widths {
+  grid-column: span 2;
+}
+.arch .arch-widths legend {
+  margin-bottom: 5px;
+}
+.arch .arch-widths label {
+  display: inline-flex;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 8px;
+  align-items: center;
+  color: var(--ink);
+  cursor: pointer;
+}
+.arch input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+  margin: 0;
+  padding: 0;
+}
+.arch-bar,
+.arch-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.arch-bar {
+  margin-bottom: 12px;
+}
+.arch-bar label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.arch-bar input[type="number"] {
+  width: 72px;
+  margin: 0;
+}
+.arch-bar button {
+  font-size: 13px;
+  padding: 6px 10px;
+}
+.arch-actions {
+  justify-content: flex-end;
+}
+.arch p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.arch fieldset p {
+  margin-top: 10px;
+}
+.arch [aria-invalid="true"] {
+  border-color: #ad2c15;
+}
+.arch [role="alert"] {
+  color: #a12713;
+  background: #fff2ec;
+  padding: 10px;
+  border-radius: 6px;
+}
+@media (max-width: 440px) {
+  .arch .arch-widths {
+    grid-column: 1/-1;
+  }
+  .arch .arch-widths label {
+    padding: 0 5px;
+  }
+  .arch input:not([type="checkbox"]),
+  .arch select {
+    font-size: 16px;
+  }
+}

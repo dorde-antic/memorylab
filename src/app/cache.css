@@ -1,0 +1,35 @@
+.cache{container-type:inline-size}
+.cache .panel-head strong,.cache .cache-body{overflow-wrap:anywhere}
+.cache .cache-body{padding:0 20px 16px;font-size:13px}
+.cache .cache-nav,.cache .cache-meta,.cache .cache-order,.cache .cache-jump{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cache .cache-meta,.cache .cache-order{justify-content:space-between}
+.cache .cache-nav{gap:10px 24px;margin:12px 0}
+.cache .cache-body button.secondary{padding:0 10px;font-size:13px;min-width:34px;height:34px;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.cache .cache-jump{gap:4px;max-width:100%}
+.cache .cache-jump span:first-child{margin-right:4px}
+.cache .cache-jump input{width:72px;min-width:0;height:34px;text-align:center;padding:4px}
+.cache [role=alert]{flex-basis:100%;color:#9e3422}
+.cache table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;text-align:left}
+.cache th,.cache td{padding:7px 8px;border-bottom:1px solid var(--line);font-weight:500}
+.cache thead{background:#f6f7f9;color:var(--muted)}
+.cache th:first-child{width:15%}
+.cache th:last-child{width:28%}
+.cache th:nth-child(3),.cache th:nth-child(4){width:13%}
+.cache .current{background:#fff5ee}
+.cache .current button.secondary{border-color:var(--accent);background:white;color:var(--ink)}
+.cache td strong{color:#9a400f}
+.cache .cache-order{padding:12px 0}
+.cache .cache-grid{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;margin:8px 0}
+.cache .cache-grid span{text-align:center;background:#f4f6f9;padding:6px 0;border-radius:4px}
+.cache .cache-grid .focused{background:#ffead9;box-shadow:inset 0 0 0 1px var(--accent)}
+.cache details{font-size:13px;color:var(--muted);line-height:1.55}
+.cache summary{cursor:pointer;padding:7px 0;color:var(--ink)}
+@container(max-width:540px){
+.cache .cache-body{padding-inline:12px}
+.cache th,.cache td{padding:7px 2px;font-size:12px}
+.cache th:first-child{width:18%}
+.cache th:nth-child(3),.cache th:nth-child(4){width:15%}
+.cache .cache-grid{grid-template-columns:repeat(8,minmax(0,1fr))}
+.cache .cache-jump input{width:60px}
+.cache .cache-body button.secondary{padding-inline:5px;height:auto;min-height:34px}
+}

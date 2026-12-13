@@ -16,14 +16,14 @@ it("resolves every navigation link to a unique destination", () => {
   for (const id of links) expect(html.split('id="' + id + '"')).toHaveLength(2);
 });
 it("exposes all ten objectives as native disclosures", () => {
-  expect(html.match(/<summary>/g)).toHaveLength(10);
+  expect(html.match(/<summary><span class="mono">M/g)).toHaveLength(10);
   expect(html).toContain("Engineering Foundation");
   expect(html).toContain("Production Readiness");
 });
-it("distinguishes the headless engine from future visualization", () => {
-  expect(milestones.slice(4).every((m) => m.status === "Planned")).toBe(true);
+it("distinguishes available visualization from future milestones", () => {
+  expect(milestones.slice(5).every((m) => m.status === "Planned")).toBe(true);
   expect(html).toContain("The memory engine runs in Node.js");
-  expect(html.match(/>Planned</g)).toHaveLength(6);
+  expect(html.match(/>Planned</g)).toHaveLength(5);
 });
 it.each([
   "",

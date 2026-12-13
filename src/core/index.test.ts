@@ -3,9 +3,11 @@ import * as core from "./index.ts";
 it("exposes only the supported headless API in Node", () => {
   expect(typeof window).toBe("undefined");
   expect(Object.keys(core).sort()).toEqual([
+    "cacheRatios",
     "createSimulation",
     "exampleHierarchy",
     "formatAddress",
+    "inspectAddress",
     "parseAddress",
     "validateConfig",
   ]);

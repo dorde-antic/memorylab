@@ -1,6 +1,6 @@
 # MemoryLab roadmap
 
-This file is the source of truth for milestone status. Authorized through M3. Completion requires the checks in [AGENTS.md](AGENTS.md) as well as the acceptance criteria below. Each milestone depends on the completed work of its predecessors. The scope follows the initial project brief.
+This file is the source of truth for milestone status. Authorized through M4. Completion requires the checks in [AGENTS.md](AGENTS.md) as well as the acceptance criteria below. Each milestone depends on the completed work of its predecessors. The scope follows the initial project brief.
 
 ## M0 — Engineering Foundation
 
@@ -52,7 +52,7 @@ This file is the source of truth for milestone status. Authorized through M3. Co
 
 ## M4 — Interactive Visualization
 
-- **Status** Planned
+- **Status** In progress
 - **Objective** Let users inspect each step of a real operation.
 - **Scope** Architecture editing, address breakdown, line and set views, execution controls, timeline, hit and miss markers, metrics, reset and replay.
 - **Dependencies** M3 snapshots, events and diagnostics.
