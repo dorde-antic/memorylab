@@ -2,7 +2,7 @@
 
 An educational computer memory simulator in development. The aim is to let learners follow a request through a configurable memory hierarchy and compare architectural choices using reproducible traces.
 
-**M4 · Interactive visualization.** Run the playground with the commands below or use the same headless engine from TypeScript.
+**M5 · Workloads and performance analysis.** Run the playground with the commands below or use the same headless engine from TypeScript.
 
 ## Try a cache hit
 
@@ -11,6 +11,21 @@ An educational computer memory simulator in development. The aim is to let learn
 3. Choose Write and execute `0xAB`. L1 marks the line dirty. Read decimal address `4160` to retrieve the same byte.
 4. Choose a recorded operation and press Replay. Step through its events. The path and address follow the recording. Cache contents and session totals continue to show the latest state.
 5. Clear removes the recordings. Reset also clears memory and counters. Configure lets you edit a preset or change the number of levels. Apply & reset starts a fresh simulation only after validation succeeds.
+
+## Compare workloads
+
+Open **Workloads and performance** below the operation controls. A starts with the initial playground configuration and B with RAM only. Copy the current playground to either side or edit them separately. To isolate a policy change, copy the same configuration to both and change one setting.
+
+Choose Repeated, start 0, size 1 and two reads. Compare runs. The default hierarchy averages 49 ticks and RAM averages 80. Inspect A or B to replace the playground with that cold run and replay recent events. Reopen the panel to export both results as JSON.
+
+For writes, select Custom trace and paste or import a text file like this.
+
+```text
+write 0x10 1 0xAB
+read 16 1
+```
+
+See the [workload model](docs/SIMULATION_MODEL.md#m5--reproducible-workloads) for limits, seeds, locality and metric definitions.
 
 ## Run a trace
 

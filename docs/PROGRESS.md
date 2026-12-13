@@ -69,3 +69,18 @@ Verified a local checkout of 56f7098. Corrected eleven Prettier failures. Added 
 Under an explicit one-session exception, browser checks at 1280 and 375 CSS pixels confirmed the 97 then 1 tick trace, dirty write and decimal readback, replay and stepping without mutation, Clear versus Reset, level addition and removal, invalid ways focus, Escape restoration, keyboard submission and RAM-only operation. No horizontal page overflow appeared at either width. The production preview confirmed the corrected diagnostic, 1 tick and 1 EiB labels and exact 2^53 + 1 address with offset 1. Mobile coverage used a resized browser viewport. The permanent rules remain in force.
 
 Replay presents recorded events alongside live totals and the latest cache snapshot. The newest whole recording can exceed the history budget. No model changes or outstanding M4 acceptance failures.
+
+## M5 · Implementation plan
+
+1. Build bounded, reproducible workload generation and text import in core, reusing exact parsing and operation validation.
+2. Compare two cold simulations with one shared input sequence, summarize locality and existing counters, and serialize a self-contained report.
+3. Connect the architecture editor and bounded playground history to the comparison. Keep file operations at the React boundary.
+4. Check hand traces, isolation, invalid inputs, rendered states and regressions. Document tradeoffs and leave manual acceptance to the user. Stop at M5.
+
+### 2026-12-13 · M5 implemented, pending user acceptance
+
+Implemented five workload modes, exact text import, isolated A/B comparison, trace locality, per-level ratios, eviction totals, mean ticks, JSON export and cold inspection in the playground. A separate agent implemented the generator, parser and focused tests. No dependencies or simulation timing changes. Reviewed public API isolation, split requests, dirty traffic and bounded replay. The hand trace produces 31 ticks for LRU and 38 for FIFO.
+
+A failing test showed that checking only sampled addresses on B could accept an oversized random window. Both full specifications now pass validation before either simulation starts. Both consume the same canonical array. A separate Node run confirmed identical results after swapping sides for all four generators, including 4096 random reads. The default repeated pair took 98 versus 160 ticks.
+
+npm run verify passed both type checks, ESLint, Prettier, 314 tests across 19 files and the production build. Runs are synchronous and capped at 4096 operations. Replaying a selected side avoids retaining two full histories. Locality measures adjacent spans and reused starting addresses. Browser checks remain with the user per AGENTS.md, including local file selection, download, focus and responsive layout. See TESTING.md. No automated blockers. M6 remains unauthorized.

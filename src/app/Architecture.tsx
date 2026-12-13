@@ -10,12 +10,13 @@ import {
 import "./architecture.css";
 
 interface Props {
+  comparison?: boolean;
   config: Config;
   onApply: (config: Config) => Diagnostic | undefined;
   onClose: () => void;
 }
 
-export function Architecture({ config, onApply, onClose }: Props) {
+export function Architecture({ config, onApply, onClose, comparison }: Props) {
   const [draft, setDraft] = useState(() => toDraft(config));
   const [index, setIndex] = useState(0);
   const [error, setError] = useState<Diagnostic>();
@@ -340,15 +341,17 @@ export function Architecture({ config, onApply, onClose }: Props) {
         </p>
       )}
       <p>
-        Use decimal or 0x hexadecimal values. Applying clears memory, counters
-        and history.
+        Use decimal or 0x hexadecimal values.{" "}
+        {comparison
+          ? "Saving changes only this comparison."
+          : "Applying clears memory, counters and history."}
       </p>
       <div className="arch-actions">
         <button type="button" className="secondary" onClick={onClose}>
           Cancel
         </button>
         <button type="submit" className="primary">
-          Apply &amp; reset
+          {comparison ? "Save architecture" : "Apply & reset"}
         </button>
       </div>
     </form>

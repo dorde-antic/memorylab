@@ -3,3 +3,10 @@ export { createSimulation, type Initialization } from "./simulation.ts";
 export { validateConfig, parseAddress, formatAddress } from "./validation.ts";
 export { exampleHierarchy } from "./presets.ts";
 export { inspectAddress, cacheRatios } from "./inspection.ts";
+export { prepareWorkload, type WorkloadSpec } from "./workload.ts";
+export {
+  compareWorkload,
+  exportComparison,
+  type RunSummary,
+  type Comparison,
+} from "./comparison.ts";

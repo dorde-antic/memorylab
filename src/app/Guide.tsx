@@ -33,10 +33,17 @@ export function Guide() {
         write-allocate brings the line in. No-write-allocate forwards the write
         without installing a line.
       </p>
+      <h3>Compare workloads</h3>
+      <p>
+        Open Workloads and performance. A starts as a copy of the initial
+        playground. Use the current playground configuration or edit either
+        side. Both start cold. Inspect replaces the playground with the selected
+        run.
+      </p>
       <h3>Replay safely</h3>
       <p>
         Replay selects the first recorded event. Use the arrows to step through
-        the path. Only Execute runs an operation. Cache contents and performance
+        the path. Stepping preserves totals. Cache contents and performance
         always show the latest completed state. Reset clears memory, counters
         and history.
       </p>

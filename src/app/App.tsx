@@ -4,6 +4,7 @@ import { milestones } from "./roadmap";
 import { Architecture } from "./Architecture.tsx";
 import { presets } from "./architecture.ts";
 import { Playground, type OperationInput } from "./controller";
+import { Workloads } from "./Workloads";
 import { Timeline } from "./Timeline";
 import { Cache } from "./Cache";
 import { Address, Metrics } from "./Inspectors";
@@ -34,6 +35,7 @@ export function Workspace({ lab }: { lab: Playground }) {
   const [selected, select] = useState(0);
   const [replay, setReplay] = useState(false);
   const [modal, setModal] = useState<"guide" | "config">();
+  const addressField = useRef<HTMLInputElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const levelIndex = useMemo(
     () => new Map(config.hierarchy?.map((l, i) => [l.id, i])),
@@ -147,6 +149,7 @@ export function Workspace({ lab }: { lab: Playground }) {
                 Address{" "}
                 <input
                   className="mono"
+                  ref={addressField}
                   autoComplete="off"
                   spellCheck={false}
                   aria-invalid={error?.field === "address"}
@@ -207,6 +210,19 @@ export function Workspace({ lab }: { lab: Playground }) {
               </div>
             )}
           </section>
+          <Workloads
+            config={config}
+            inspect={(next, operations) => {
+              const failure = lab.load(next, operations);
+              if (failure) return failure;
+              setInput(initial(next));
+              setError(undefined);
+              select(0);
+              setReplay(Boolean(lab.selected));
+              resetView();
+              addressField.current?.focus();
+            }}
+          />
           <div className="workspace" key={epoch}>
             <div className="stack-left">
               <Hierarchy

@@ -36,6 +36,8 @@ function preset(name: string, input: Config) {
   return { name, config: checked.value };
 }
 
+export const ramPreset = preset("RAM only", ram);
+
 export const presets = [
   preset("Classic three-level", { ...ram, hierarchy: exampleHierarchy() }),
   preset("Small two-way", {
@@ -45,7 +47,7 @@ export const presets = [
     hierarchy: [small],
   }),
   preset("Direct-mapped", { ...ram, hierarchy: [{ ...small, ways: 1 }] }),
-  preset("RAM only", ram),
+  ramPreset,
 ];
 
 function levelDraft(level: CacheLevel) {

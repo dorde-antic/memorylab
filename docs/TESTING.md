@@ -33,3 +33,13 @@ For manual testing run `npm run dev -- --host 127.0.0.1 --port 5187 --strictPort
 - Check Clear and Reset separately. Apply RAM only. A fresh read takes 80 ticks with no cache table.
 - On the classic preset use 64 address bits and RAM capacity 0x1000000000000000. Read 9007199254740993. Expect 0x20000000000001 and offset 1.
 - Resize between desktop and phone widths. Verify controls, inspector and timeline remain reachable without horizontal page scrolling.
+
+## M5 · Comparison acceptance
+
+Run `npm test -- workload comparison` for generator vectors, input boundaries, policy costs, isolation, export, rendered summaries and playground replacement. Run the full suite with `npm run verify`. Use the M4 launch command for user acceptance.
+
+1. Open Workloads and performance on a fresh page. Compare two repeated one-byte reads at 0. Expect 98 ticks and 50% L1 hits for A, 160 ticks for B and one reused start. Inspect A. Expect recorded operation 2, one tick and two total operations. Step backward without changing totals.
+2. Compare sequential reads at 0 with size 1 and count 4. Expect 3/3 adjacent pairs. Change to stride 64. Expect 0/3. Compare seeded random twice with identical inputs and check identical JSON downloads.
+3. Edit B, copy the same settings as A using the classic preset and change L1 replacement to FIFO. Save and compare. Check both policies in the export. Import a text file containing `write 0 1 171` and `read 0 1` on separate lines. Inspect B and expect 0xAB.
+4. Replace the second line with `write 0 1 256`. Expect a line 2 value error and unchanged playground. Clear the trace and compare. Expect zero counts and unavailable mean and ratios.
+5. Check keyboard navigation, dialog cancellation, export, focus after inspection and stacked comparisons at phone width.

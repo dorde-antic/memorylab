@@ -134,3 +134,17 @@ The public helper `inspectAddress(address, addressBits, cache)` validates geomet
 `cacheRatios(cache)` reports local hit and miss percentages to one decimal place with exact integer rounding. An unaccessed level shows a dash. Session totals count successful demand operations. Internal transfers and split accesses can contribute several lookups to an operation.
 
 The selected event carries its original tick. The recorded result and latency summarize the whole operation. The advanced event reports the total cost already incurred. Replay never advances the clock. The latest snapshot cannot reconstruct historical line contents. No execution or timing rules changed in M4.
+
+## M5 · Reproducible workloads
+
+Generators issue reads with a fixed size in bytes. Start, count, stride, slots and seed are unsigned decimal or 0x hexadecimal strings. Size is a configured numeric width. Count ranges from 0 to 4096. Both configurations must accept the start, width and parameters even at count zero. No address wraps or truncates.
+
+- Sequential advances by size. Repeated always uses start. Strided advances by a positive byte stride, a multiple of size under natural alignment.
+- Random draws with replacement from 1 through 2^32 slots. Slot i begins at start + i × size, counting from zero. The full window must fit both RAMs. Initialize x to the unsigned 32-bit seed, including zero. Before each draw set x = (1664525 × x + 1013904223) modulo 2^32. With bin = floor(2^32 / slots), redraw while x ≥ bin × slots and choose floor(x / bin). This educational generator is deterministic and can have serial correlations.
+- Custom text uses one lowercase `read ADDRESS SIZE` or `write ADDRESS SIZE VALUE` per line. Separate fields with whitespace. Blank lines are ignored. All numbers accept unsigned decimal or prefixed hex. The normal alignment, range and write width rules apply. Errors identify the side and physical line. Limit input to 4096 operations and 1,048,576 UTF-16 code units. File imports also have a 1 MiB byte limit.
+
+Spatial locality counts consecutive pairs whose byte spans touch end to start in either direction, divided by the number of consecutive pairs. Temporal locality counts operations whose starting address already appeared, divided by operations. These are trace indicators independent of line size, without a reuse time limit. For one-byte reads 0, 1, 0, 0 the counts are 2/3 adjacent pairs and 2/4 reused starts. Overlapping spans are not adjacent.
+
+Each level divides its hits and misses by its own lookups, including split fragments and lower-level traffic. Total evictions sum displaced valid lines across all levels. Mean simulated latency divides total ticks by external operations. The display rounds to tenths. Empty workloads have zero counts and ticks, null mean and unavailable ratios (—). One operation has no spatial denominator. RAM-only runs have no cache rows. To isolate one policy, keep all other parameters identical, including initial bytes and byte order. Different settings may change read values.
+
+The memorylab-comparison-v1 JSON report contains the original workload specification, ordered operations, locality counts and two named summaries (a and b) with full configurations, exact metrics and per-level counts and percentages. Bigints use decimal strings. The mean retains numerator and denominator. Replay uses the recorded operations directly. JSON report import is outside M5.

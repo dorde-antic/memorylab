@@ -2,6 +2,7 @@ import {
   createSimulation,
   parseAddress,
   type Config,
+  type Execution,
   type Diagnostic,
   type Operation,
   type OperationEvent,
@@ -114,23 +115,29 @@ export class Playground {
         };
       return problem;
     }
-    const { events, value } = result;
-    const start = events[0];
-    const summary = events.find((event) => event.kind === "advanced");
-    if (start?.kind !== "started" || !summary)
-      throw new Error("Missing operation start or latency in engine trace");
+    this.traces = retain(recording(result), this.traces);
+    this.select(0, result.events.length - 1);
     this.committed = this.simulation.snapshot();
-    this.traces = retain(
-      {
-        operation: start.operation,
-        events,
-        value,
-        latency: summary.latency,
-        id: start.operationId,
-      },
-      this.traces,
-    );
-    this.select(0, events.length - 1);
+  }
+
+  /** Only replace the live playground after the full cold replay succeeds. */
+  load(
+    config: Config,
+    operations: readonly Operation[],
+  ): Diagnostic | undefined {
+    const boot = createSimulation(config);
+    if (!boot.ok) return boot.diagnostic;
+    let history: Trace[] = [];
+    for (const op of operations) {
+      const result = boot.value.execute(op);
+      if (!result.ok) return result.diagnostic;
+      history = retain(recording(result), history);
+    }
+    this.simulation = boot.value;
+    this.committed = this.simulation.snapshot();
+    this.clear();
+    this.traces = history;
+    this.select(0, history[0]?.events.length ?? 0);
   }
 
   reset(): void {
@@ -155,4 +162,19 @@ export class Playground {
   step(delta: number): void {
     this.select(this.index, this.position + delta);
   }
+}
+
+function recording(result: Extract<Execution, { ok: true }>): Trace {
+  const { events, value } = result;
+  const start = events[0];
+  const summary = events.find((event) => event.kind === "advanced");
+  if (start?.kind !== "started" || !summary)
+    throw new Error("Missing operation start or latency in engine trace");
+  return {
+    operation: start.operation,
+    events,
+    value,
+    latency: summary.latency,
+    id: start.operationId,
+  };
 }

@@ -41,3 +41,9 @@ Each stage owns its sets and replacement policy. The hierarchy port owns per-lev
 The Playground controller owns one simulation, its latest detached snapshot and a bounded list of operation records. A successful command refreshes the snapshot once. Presets and custom drafts use the same validation path. Applying a valid draft swaps the session atomically. An invalid edit leaves the previous simulation and history intact.
 
 React owns form text, focus, selected level and inspection windows. The hierarchy displays up to three caches at a time, metrics five levels, the timeline seven events and the cache inspector four ways and sixteen bytes at a time. Address and set inputs retain bigint precision. The engine still pays the cost of producing a complete snapshot of populated state. See [ADR 0006](decisions/0006-playground.md).
+
+## M5 · Workloads and comparison
+
+The public core entry exposes prepareWorkload, compareWorkload and exportComparison. workload.ts turns a generator specification or trace text into validated demands. comparison.ts checks the complete specification against both configurations, including unsampled random slots. It runs one canonical operation list through two independent simulations and derives compact reports from final snapshots. It releases per-operation events as it goes. See [ADR 0007](decisions/0007-comparison.md).
+
+Workloads.tsx owns experimental drafts separately from the playground. It reuses Architecture for each editor. The browser reads local text files and downloads JSON. There is no network or persistent state. Editing either side or the workload retires the previous result. Inspect calls Playground.load, which rebuilds cold state using the exported demands and retains whole recordings under the M4 limits. The controller swaps state only after success. The live playground can then diverge from the saved comparison.

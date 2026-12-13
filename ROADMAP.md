@@ -1,6 +1,6 @@
 # MemoryLab roadmap
 
-This file is the source of truth for milestone status. Authorized through M4. Completion requires the checks in [AGENTS.md](AGENTS.md) as well as the acceptance criteria below. Each milestone depends on the completed work of its predecessors. The scope follows the initial project brief.
+This file is the source of truth for milestone status. Authorized through M5. Completion requires the checks in [AGENTS.md](AGENTS.md) as well as the acceptance criteria below. Each milestone depends on the completed work of its predecessors. The scope follows the initial project brief.
 
 ## M0 — Engineering Foundation
 
@@ -64,7 +64,7 @@ This file is the source of truth for milestone status. Authorized through M4. Co
 
 ## M5 — Workloads and Performance Analysis
 
-- **Status** Planned
+- **Status** Implemented · pending user acceptance
 - **Objective** Compare architectures and policies on identical workloads.
 - **Scope** Sequential, seeded random, strided, repeated and custom traces, spatial and temporal locality, hit and miss ratios, evictions and mean simulated latency.
 - **Dependencies** M4 controls and M3 counters.
