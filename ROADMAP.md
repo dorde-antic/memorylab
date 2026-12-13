@@ -1,6 +1,6 @@
 # MemoryLab roadmap
 
-This file is the source of truth for milestone status. Authorized through M2. Completion requires the checks in [AGENTS.md](AGENTS.md) as well as the acceptance criteria below. Each milestone depends on the completed work of its predecessors. The scope follows the initial project brief.
+This file is the source of truth for milestone status. Authorized through M3. Completion requires the checks in [AGENTS.md](AGENTS.md) as well as the acceptance criteria below. Each milestone depends on the completed work of its predecessors. The scope follows the initial project brief.
 
 ## M0 — Engineering Foundation
 
@@ -40,7 +40,7 @@ This file is the source of truth for milestone status. Authorized through M2. Co
 
 ## M3 — Multi-Level Memory Hierarchy
 
-- **Status** Planned
+- **Status** Complete
 - **Objective** Trace a request across a configurable chain of memory components.
 - **Scope** Connectivity, hierarchy validation, fills, write propagation, per-level metrics and end-to-end latency.
 - **Dependencies** M2 cache and policy contracts.

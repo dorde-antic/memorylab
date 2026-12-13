@@ -1,3 +1,4 @@
+import { validateHierarchy } from "./topology.ts";
 import { reject, record, unexpected } from "./diagnostics.ts";
 import { validateCache } from "./geometry.ts";
 import type { Config, Operation, Result } from "./contracts.ts";
@@ -151,11 +152,23 @@ export function validateConfig(input: unknown): Result<Config> {
       );
     sizes.push(size);
   }
+  if (Object.hasOwn(input, "cache") && Object.hasOwn(input, "hierarchy"))
+    return reject(
+      "unsupported",
+      "hierarchy",
+      "Choose either cache or hierarchy",
+      input.hierarchy,
+    );
+  const hierarchy = Object.hasOwn(input, "hierarchy")
+    ? validateHierarchy(input.hierarchy, capacity)
+    : undefined;
+  if (hierarchy && !hierarchy.ok) return hierarchy;
   const cache = Object.hasOwn(input, "cache")
     ? validateCache(input.cache, capacity)
     : undefined;
   if (cache && !cache.ok) return cache;
   const value = {
+    ...(hierarchy ? { hierarchy: hierarchy.value } : {}),
     ...(cache ? { cache: cache.value } : {}),
     addressBits,
     capacity,

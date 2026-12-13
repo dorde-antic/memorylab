@@ -27,3 +27,11 @@ React owns drafts and user selections. Derive displays from returned records. Ke
 The factory passes either RAM or a cache wrapping RAM to the same executor. geometry.ts validates cache configuration and decodes addresses. cache.ts owns a sparse map of sets and per-instance counters. replacement.ts creates one independent order per set. bytes.ts converts between transfer values and address-ordered bytes for both components. diagnostics.ts shares validation helpers. Only validated demands reach the port. Internal fills and write-backs use full lines independently of external accessSizes.
 
 The cache returns ordered CacheAction records with durations. The executor supplies absolute ticks and sequence numbers. inspect returns backing RAM. inspectCache returns detached lines, replacement order and counters. See [ADR 0004](decisions/0004-single-cache.md).
+
+## M3 · Configurable hierarchy
+
+The public entry exports exampleHierarchy(), a factory of editable example data. The core never selects a cache by name. validateConfig delegates link validation to topology.ts and geometry checks to geometry.ts. The resulting copy is independent of the caller. createSimulation selects exactly one port for RAM only, the M2 compact trace, or the M3 detailed chain. Both cache modes use cacheStage in cache.ts, including the same byte conversions, lookup, replacement and eviction logic.
+
+hierarchy.ts composes stages in the validated order. A frame holds a suspended generator and the reason for the incoming request. Local actions go straight to the trace. A yielded transfer pushes the next frame or calls the backing RAM port. A returned value resumes the suspended parent. A dirty victim completes its trip before the parent requests replacement data. The explicit frame stack is local to one synchronous operation.
+
+Each stage owns its sets and replacement policy. The hierarchy port owns per-level traffic counters and RAM service totals. simulation.ts assigns absolute timestamps, event sequences and the common operation ID. inspectHierarchy returns fresh data. No caller can directly change a level. See [ADR 0005](decisions/0005-linear-hierarchy.md) and [the runnable hierarchy example](../examples/hierarchy.ts).

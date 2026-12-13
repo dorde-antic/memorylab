@@ -21,9 +21,9 @@ it("exposes all ten objectives as native disclosures", () => {
   expect(html).toContain("Production Readiness");
 });
 it("distinguishes the headless engine from future visualization", () => {
-  expect(milestones.slice(3).every((m) => m.status === "Planned")).toBe(true);
+  expect(milestones.slice(4).every((m) => m.status === "Planned")).toBe(true);
   expect(html).toContain("The memory engine runs in Node.js");
-  expect(html.match(/>Planned</g)).toHaveLength(7);
+  expect(html.match(/>Planned</g)).toHaveLength(6);
 });
 it.each([
   "",

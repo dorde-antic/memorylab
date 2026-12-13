@@ -39,3 +39,18 @@ Implemented exact addresses, sparse RAM, validated transfers, deterministic even
 The single-cache port supports arithmetic geometry, LRU and FIFO, independent allocation and write policies, cross-line accesses, dirty write-back and detached cache inspection. RAM-only callers retain M1 behavior. All acceptance checks passed. Cold ways never hit, occupancy stays bounded, lookup counts balance, dirty bytes survive conflicts and reset reproduces policy decisions.
 
 npm run verify passed both type checks, lint, formatting, 163 tests and production build. The cache example produced 31 ticks for LRU and 38 for FIFO. The committed DataView suite covers 16 configurations and 240 operations. A separate independent Node review compared 15,360 requests across 128 configurations, including 1,024 atomic rejections. No blocking findings. M2 models one cache with serialized RAM costs. M3 is next.
+
+## M3 · Implementation plan
+
+1. Validate an optional ordered chain with explicit links to the next level and a RAM terminus. Keep both legacy modes. Provide example presets using the same API.
+2. Reuse the cache state machine at every level. Process child transfers on an explicit stack with no fixed level count. Track lookup and RAM service costs separately from routing events.
+3. Add per-level snapshots and traffic attribution. Compare hand traces for intermediate hits, full misses and cascading eviction against independent tests and a byte oracle.
+4. Review reset, validation, compatibility and latency invariants. Update guides and decision record, verify and commit M3. Stop before M4.
+
+### 2026-12-13 · M3 complete
+
+Added validated named chains, an editable example preset, an iterative driver using the existing cache stages, correlated transfers, detached per-level metrics and RAM totals. Arbitrary depth is configuration driven. Invalid links fail before initialization. All modeled costs reconcile to one logical clock. Demand and internal counts remain separate.
+
+Independent work covered topology validation, nine hand-calculated integration cases and a separate Buffer comparison. Review identified redundant reads when forwarding a dirty payload through another cache. Two regression tests failed before retaining the write-back label and passed afterward. The final independent rerun covered 20,000 requests across 200 configurations with 18,908 successful operations and 1,092 atomic rejections. Data, classification, timing and isolation checks passed.
+
+npm run verify passed both type checks, lint, formatting, 215 tests and production build. The suite exercised a 4096-level chain. The three-level example finished at 879 ticks. No unresolved acceptance issues. Current limitations include equal line sizes, a linear non-inclusive topology, a single requester and serialized service. Interactive visualization remains planned for M4 and requires authorization.

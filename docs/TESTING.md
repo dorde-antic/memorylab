@@ -17,3 +17,7 @@ Run npm test -- src/core for portable API, validation, RAM and integration tests
 ## Cache verification
 
 Run npm test -- src/core and node --experimental-strip-types examples/cache.ts. The hand traces in cache-integration.test.ts check conflict timing, policy transitions, reset and detached cache records. geometry.test.ts covers invalid configurations and exact nonbinary address decomposition. replacement.test.ts exercises queues independently. For cache-reference.test.ts the independent oracle is a DataView over ordinary bytes. Compare overlapping stores and reads across both byte orders and all policy combinations. Check occupancy and classification after each pair of operations.
+
+## Hierarchy verification
+
+Run npm test -- hierarchy topology and node --experimental-strip-types examples/hierarchy.ts. Validate one-level parity, the 4096-stage cold path, per-event timestamps and target IDs, invalid connectivity and mixed policy traces. The integration suite hand-checks 74 ticks for six reads across three levels and 65 ticks for a dirty cascade. Relay regressions check that a complete victim passing through a bypass or write-through stage never causes an obsolete RAM read. Check the original RAM and single-cache tests on every run.

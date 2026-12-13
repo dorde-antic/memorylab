@@ -1,5 +1,6 @@
 export interface Config {
   readonly cache?: CacheConfig;
+  readonly hierarchy?: readonly CacheLevel[];
   readonly addressBits: number;
   readonly capacity: bigint;
   readonly readLatency: bigint;
@@ -16,9 +17,10 @@ export interface MemoryComponent {
   access(operation: Operation): {
     value: bigint;
     latency: bigint;
-    actions?: CacheAction[];
+    actions?: ServiceAction[];
   };
   inspectCache?(): CacheSnapshot;
+  inspectHierarchy?(): { levels: LevelSnapshot[]; ram: RamMetrics };
   reset(): void;
   inspect(): { address: bigint; byte: number }[];
 }
@@ -41,6 +43,8 @@ export interface Metrics {
 }
 export interface Snapshot {
   cache?: CacheSnapshot;
+  levels?: LevelSnapshot[];
+  ram?: RamMetrics;
   config: Config;
   time: bigint;
   memory: ReturnType<MemoryComponent["inspect"]>;
@@ -58,7 +62,7 @@ export type OperationEvent = {
   tick: bigint;
   operationId: bigint;
 } & (
-  | CacheAction
+  | ServiceAction
   | { kind: "started"; operation: Operation }
   | { kind: "read" | "write"; address: bigint; size: number; value: bigint }
   | { kind: "advanced"; latency: bigint }
@@ -111,6 +115,34 @@ export type CacheAction = {
 } & (
   | { kind: "lookup"; hit: boolean; way: number | null }
   | { kind: "eviction"; way: number; dirty: boolean }
-  | { kind: "fill" | "write-back"; way: number }
+  | { kind: "fill" | "write-back" | "install"; way: number }
   | { kind: "forward"; way: number | null }
 );
+export interface CacheLevel extends CacheConfig {
+  readonly id: string;
+  readonly next: string;
+}
+export interface LevelSnapshot extends CacheSnapshot {
+  id: string;
+  demandLookups: bigint;
+  internalLookups: bigint;
+  lookupTicks: bigint;
+  forwards: bigint;
+}
+export interface RamMetrics {
+  reads: bigint;
+  writes: bigint;
+  serviceTicks: bigint;
+}
+export type Traffic = "demand" | "fill" | "write-back" | "forward";
+export type ServiceAction =
+  | (CacheAction & { level?: string; traffic?: Traffic; target?: string })
+  | {
+      kind: "ram-access";
+      level: "ram";
+      traffic: Traffic;
+      access: "read" | "write";
+      address: bigint;
+      size: number;
+      latency: bigint;
+    };

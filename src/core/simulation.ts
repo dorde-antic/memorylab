@@ -1,3 +1,4 @@
+import { createHierarchy } from "./hierarchy.ts";
 import { createCache } from "./cache.ts";
 import type {
   Config,
@@ -21,13 +22,20 @@ export function createSimulation(input: Config): Initialization {
   const ram = createMemory(config);
   return initialize(
     config,
-    config.cache ? createCache(config.cache, config.byteOrder, ram) : ram,
+    config.hierarchy
+      ? createHierarchy(config.hierarchy, config.byteOrder, ram)
+      : config.cache
+        ? createCache(config.cache, config.byteOrder, ram)
+        : ram,
   );
 }
 
 function initialize(config: Config, memory: MemoryComponent): Initialization {
   const copyConfig = () => ({
     ...config,
+    ...(config.hierarchy
+      ? { hierarchy: config.hierarchy.map((level) => ({ ...level })) }
+      : {}),
     ...(config.cache ? { cache: { ...config.cache } } : {}),
     accessSizes: [...config.accessSizes],
   });
@@ -63,7 +71,10 @@ function initialize(config: Config, memory: MemoryComponent): Initialization {
     counters.totalLatency += latency;
     const operationId = counters.reads + counters.writes;
     const stamp = (tick: bigint) => ({
-      component: config.cache ? ("cache" as const) : ("ram" as const),
+      component:
+        config.cache || config.hierarchy
+          ? ("cache" as const)
+          : ("ram" as const),
       operationId,
       sequence: ++sequence,
       tick,
@@ -75,7 +86,13 @@ function initialize(config: Config, memory: MemoryComponent): Initialization {
       events: [
         { ...stamp(start), kind: "started", operation },
         ...actions.map((action) => {
-          const event = { ...stamp(tick), ...action };
+          const event = {
+            ...stamp(tick),
+            ...action,
+            ...(action.kind === "ram-access"
+              ? { component: "ram" as const }
+              : {}),
+          };
           tick += action.latency;
           return event;
         }),
@@ -113,6 +130,7 @@ function initialize(config: Config, memory: MemoryComponent): Initialization {
         config: copyConfig(),
         time: counters.totalLatency,
         memory: memory.inspect(),
+        ...memory.inspectHierarchy?.(),
         ...(memory.inspectCache ? { cache: memory.inspectCache() } : {}),
         metrics: { ...counters, operations, averageLatency },
       };

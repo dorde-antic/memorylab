@@ -2,7 +2,7 @@
 
 An educational computer memory simulator in development. The aim is to let learners follow a request through a configurable memory hierarchy and compare architectural choices using reproducible traces.
 
-**M2 · Single-cache simulation.** The browser provides an overview and roadmap. Memory operations are available through the TypeScript API.
+**M3 · Multi-level memory hierarchy.** The browser provides an overview and roadmap. Memory operations are available through the TypeScript API.
 
 ## Run a trace
 
@@ -11,6 +11,8 @@ From the repository root after npm ci, run `node --experimental-strip-types exam
 Import from src/core/index.ts. Check the ok discriminant on initialization and operation results. See [the example](examples/trace.ts) and [configuration and event semantics](docs/SIMULATION_MODEL.md).
 
 Run `node --experimental-strip-types examples/cache.ts` to compare LRU and FIFO on the same addresses. The example uses a two-way fully associative cache. Change ways to 1 for direct mapping. Omit cache to run the original RAM model. The browser remains a roadmap shell.
+
+Run `node --experimental-strip-types examples/hierarchy.ts` for a three-level trace ending at 879 ticks. Pass `hierarchy: exampleHierarchy()` in place of cache, or supply your own ordered levels. Each level links to the next by ID and the final one links to ram. Levels share a line size. The model is serial and supports one requester. Costs are illustrative.
 
 ## Local development
 

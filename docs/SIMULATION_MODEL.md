@@ -4,7 +4,7 @@ M1 implements a serialized architectural model. Ticks are abstract units with no
 
 ## Configuration and addresses
 
-All base Config fields are required. Omit cache for RAM-only execution. Use plain data objects. Unknown enumerable string fields are rejected.
+All base Config fields are required. Omit both cache and hierarchy for RAM-only execution. Use plain data objects. Unknown enumerable string fields are rejected.
 
 | Field                     | Accepted values                                                                                             |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -88,3 +88,41 @@ With 4-byte lines, 8 bytes of data, one way, 2-tick lookups, 7-tick reads and 11
 With two ways instead, read addresses 0, 4, 1, 8, 2. LRU preserves the recently reused first line and finishes in 31 ticks with two hits. FIFO evicts it and takes 38 ticks with one hit. See examples/cache.ts.
 
 The model excludes transfer bandwidth, parallel requests, prefetching, coherence and NUMA.
+
+## M3 · Multi-level execution
+
+Choose one configuration mode. With neither cache nor hierarchy the engine serves RAM directly. The cache option preserves M2 events and snapshot.cache. The hierarchy option produces detailed events, snapshot.levels in traversal order and snapshot.ram. The two options are mutually exclusive.
+
+### Connectivity and residency
+
+hierarchy is a nonempty array. Each level includes the seven cache fields plus a unique, nonempty string id without surrounding whitespace and a next string naming its immediate successor. The final next must be the reserved name ram. The first entry receives all external operations. Links cannot skip, loop, branch or terminate early. Malformed graphs fail with an indexed field diagnostic before any execution. Use exampleHierarchy() for fresh L1, L2 and L3 example data, or supply any number of levels with your own names and costs.
+
+Every level uses the same line size, which must divide RAM capacity. Capacities, ways, replacement and write policies can differ independently. There is no required capacity ordering. The model is non-inclusive and non-exclusive. Copies may coexist, and evicting a lower line does not invalidate upper copies. The highest resident copy is authoritative for a single external requester. Backing RAM can be stale. Reset clears all levels, RAM, queues, timing and statistics without flushing dirty data.
+
+### Service order and writes
+
+1. Validate the complete operation, then service each top-level fragment in ascending address order. Lookups examine one set and update the local replacement order.
+2. On a read miss or ordinary allocating store miss, evict a valid victim if needed. Send a dirty victim to the next component using its original tag and set. Finish this transfer, including any deeper evictions, before requesting a fill.
+3. A receiving cache treats a victim as a full-line write. A hit updates the resident line. An allocating miss installs the supplied bytes directly after any eviction and emits install. No read is needed. A bypass forwards the bytes. A write-through recipient also forwards after its update. The write-back traffic label survives both kinds of relay. An ordinary forwarded store retains normal allocation behavior even when its size equals a line.
+4. A read fill fetches the entire line from the next component. A write-back cache keeps resident changes dirty locally. A write-through store reaches the next component immediately, which can retain it dirty under its own policy. A bypass never changes local replacement order.
+
+### Traces and attribution
+
+One external request has one operationId and one aggregate result. A level action carries its level ID, start tick, sequence and traffic. The traffic label identifies the incoming request on local actions and the outgoing request on transfers. A routing event names its target. The order is depth-first, with each child completing before the parent continues. The first level records demand lookups. Deeper levels service fill, forward or write-back traffic. The terminal ram-access records the actual read or write. Lookup and RAM service events carry their own costs. Routing, installation and eviction cost zero. The advanced event is a summary, never an additional charge.
+
+| Snapshot field                          | Meaning                                                                                                                                               |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| levels[i].hits, misses, lookups         | All classified fragments at that level. Hits plus misses equals lookups.                                                                              |
+| demandLookups, internalLookups          | Partition of lookups by external versus child request.                                                                                                |
+| fills, evictions, writeBacks, forwards  | Lines installed including supplied victims, displaced lines, dirty victims sent, and writes relayed. A relay does not count as a second dirty victim. |
+| lookupTicks                             | Local lookup costs only.                                                                                                                              |
+| ram.reads, ram.writes, ram.serviceTicks | Actual terminal transfers and their combined cost.                                                                                                    |
+| metrics                                 | Completed external operations, requested bytes and elapsed time. Child transfers never inflate external counts.                                       |
+
+Total latency equals the sum of all lookupTicks plus ram.serviceTicks. Link transit and bandwidth have no separate cost. There is no concurrent service or background write-back.
+
+### Worked traces
+
+With lookup costs 1, 3 and 5 ticks and RAM read/write costs 11 and 17, a cold read takes 20 ticks. A subsequent hit in the second level takes 4. With one 4-byte line in each level, an allocating write to address 14 takes 20 ticks. A conflicting read at 6 then costs 45 ticks. The first cache looks up once, each deeper cache looks up twice, RAM writes the dirty victim once and reads the new line once. The total is 65 ticks across two external operations.
+
+The three-level preset in examples/hierarchy.ts uses different illustrative costs. Nine cold reads at a 4096-byte stride take 873 ticks. Revisiting address 0 hits L2 for 5 ticks, then L1 for 1 tick. The end time is 879 ticks.

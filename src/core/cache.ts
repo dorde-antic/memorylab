@@ -3,6 +3,8 @@ import type {
   CacheConfig,
   Config,
   MemoryComponent,
+  Operation,
+  Traffic,
   ResidentLine,
 } from "./contracts.ts";
 import { decodeAddress } from "./geometry.ts";
@@ -21,23 +23,31 @@ const cold = () => ({
   writeBacks: 0n,
 });
 
-export function createCache(
+// Only child requests suspend the cache. Local actions are emitted immediately.
+type Emit = (action: CacheAction) => void;
+type Transfer = {
+  operation: Operation;
+  action: CacheAction & { kind: "fill" | "forward" | "write-back" };
+};
+type Service<T> = Generator<Transfer, T, bigint>;
+
+export function cacheStage(
   config: CacheConfig,
   byteOrder: Config["byteOrder"],
-  ram: MemoryComponent,
-): MemoryComponent {
+) {
   const sets = new Map<bigint, CacheSet>();
   const { lineSize, ways, lookupLatency } = config;
   const setCount = config.capacity / (BigInt(lineSize) * BigInt(ways));
   let counts = cold();
 
-  function fill(
+  function* fill(
     group: CacheSet,
     base: bigint,
     set: bigint,
     tag: bigint,
-    actions: CacheAction[],
-  ) {
+    emit: Emit,
+    incoming: bigint | undefined,
+  ): Service<ResidentLine> {
     const way =
       group.lines.length < ways ? group.lines.length : group.order.victim();
     const old = group.lines[way];
@@ -52,28 +62,42 @@ export function createCache(
         size: lineSize,
         offset: 0,
       };
-      actions.push({
+      emit({
         ...victim,
         kind: "eviction",
         dirty: old.dirty,
         latency: 0n,
       });
       if (old.dirty) {
-        const { latency } = ram.access({
-          kind: "write",
-          address,
-          size: lineSize,
-          value: pack(old.bytes, byteOrder),
-        });
+        yield {
+          operation: {
+            kind: "write",
+            address,
+            size: lineSize,
+            value: pack(old.bytes, byteOrder),
+          },
+          action: { ...victim, kind: "write-back", latency: 0n, way },
+        };
         counts.writeBacks++;
-        actions.push({ ...victim, kind: "write-back", latency });
       }
     }
-    const { value, latency } = ram.access({
-      kind: "read",
+    const target = {
       address: base,
+      set,
+      tag,
+      way,
       size: lineSize,
-    });
+      offset: 0,
+      latency: 0n,
+    };
+    // An incoming write-back covers the entire line, so it needs no read.
+    let value = incoming;
+    if (value === undefined) {
+      value = yield {
+        operation: { kind: "read", address: base, size: lineSize },
+        action: { ...target, kind: "fill" },
+      };
+    } else emit({ ...target, kind: "install" });
     const line: ResidentLine = {
       set,
       way,
@@ -85,31 +109,22 @@ export function createCache(
     group.lines[way] = line;
     group.order.fill(way);
     counts.fills++;
-    actions.push({
-      kind: "fill",
-      address: base,
-      set,
-      tag,
-      way,
-      size: lineSize,
-      offset: 0,
-      latency,
-    });
     return line;
   }
 
-  function lookup(
+  function* lookup(
     address: bigint,
     remaining: number,
     write: boolean,
-    actions: CacheAction[],
+    emit: Emit,
+    incoming: bigint | undefined,
   ) {
     const { set, tag, base, offset } = decodeAddress(address, config);
     const size = Math.min(remaining, lineSize - offset);
     const fragment = { address, set, tag, offset, size };
     let group = sets.get(set);
     let line = group?.lines.find((candidate) => candidate.tag === tag);
-    actions.push({
+    emit({
       ...fragment,
       kind: "lookup",
       hit: !!line,
@@ -126,26 +141,32 @@ export function createCache(
           group = { lines: [], order: replacementOrder(config.replacement) };
           sets.set(set, group);
         }
-        line = fill(group, base, set, tag, actions);
+        line = yield* fill(group, base, set, tag, emit, incoming);
       }
     }
     return { fragment, line };
   }
 
   return {
-    access(operation) {
-      const actions: CacheAction[] = [];
+    *service(
+      operation: Operation,
+      traffic: Traffic,
+      emit: Emit,
+    ): Service<bigint> {
       const data =
         operation.kind === "write"
           ? unpack(operation.value, operation.size, byteOrder)
           : [];
       for (let i = 0; i < operation.size;) {
         const address = operation.address + BigInt(i);
-        const { fragment, line } = lookup(
+        const { fragment, line } = yield* lookup(
           address,
           operation.size - i,
           operation.kind === "write",
-          actions,
+          emit,
+          traffic === "write-back" && operation.kind === "write"
+            ? operation.value
+            : undefined,
         );
         const { offset, size } = fragment;
         if (operation.kind === "read") {
@@ -158,29 +179,26 @@ export function createCache(
             line.dirty = config.writePolicy === "write-back";
           }
           if (!line || config.writePolicy === "write-through") {
-            const { latency } = ram.access({
-              kind: "write",
-              address,
-              size,
-              value: pack(part, byteOrder),
-            });
-            actions.push({
-              ...fragment,
-              kind: "forward",
-              way: line?.way ?? null,
-              latency,
-            });
+            yield {
+              operation: {
+                kind: "write",
+                address,
+                size,
+                value: pack(part, byteOrder),
+              },
+              action: {
+                ...fragment,
+                kind: "forward",
+                way: line?.way ?? null,
+                latency: 0n,
+              },
+            };
           }
         }
         i += size;
       }
-      return {
-        value: pack(data, byteOrder),
-        actions,
-        latency: actions.reduce((sum, a) => sum + a.latency, 0n),
-      };
+      return pack(data, byteOrder);
     },
-    inspect: () => ram.inspect(),
     inspectCache() {
       const groups = [...sets.entries()].sort(([a], [b]) =>
         a < b ? -1 : a > b ? 1 : 0,
@@ -198,9 +216,42 @@ export function createCache(
       };
     },
     reset() {
-      ram.reset();
       counts = cold();
       sets.clear();
+    },
+  };
+}
+
+// Preserve the compact M2 trace by attaching RAM cost to the transfer itself.
+export function createCache(
+  config: CacheConfig,
+  byteOrder: Config["byteOrder"],
+  ram: MemoryComponent,
+): MemoryComponent {
+  const stage = cacheStage(config, byteOrder);
+  return {
+    access(operation) {
+      const actions: CacheAction[] = [];
+      const service = stage.service(operation, "demand", (action) =>
+        actions.push(action),
+      );
+      let step = service.next();
+      while (!step.done) {
+        const child = ram.access(step.value.operation);
+        actions.push({ ...step.value.action, latency: child.latency });
+        step = service.next(child.value);
+      }
+      return {
+        value: step.value,
+        actions,
+        latency: actions.reduce((sum, a) => sum + a.latency, 0n),
+      };
+    },
+    inspect: () => ram.inspect(),
+    inspectCache: stage.inspectCache,
+    reset() {
+      stage.reset();
+      ram.reset();
     },
   };
 }
