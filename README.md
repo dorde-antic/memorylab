@@ -2,7 +2,15 @@
 
 An educational computer memory simulator in development. The aim is to let learners follow a request through a configurable memory hierarchy and compare architectural choices using reproducible traces.
 
-**M3 · Multi-level memory hierarchy.** The browser provides an overview and roadmap. Memory operations are available through the TypeScript API.
+**M4 · Interactive visualization.** Run the playground with the commands below or use the same headless engine from TypeScript.
+
+## Try a cache hit
+
+1. Execute the default one-byte read at `0x1040`. All three caches miss. The request takes 97 ticks including RAM. In L1, tag 1 occupies set 1 at byte offset 0.
+2. Execute it again. The L1 hit costs 1 tick. Two operations now total 98 ticks and the local L1 hit rate is 50%.
+3. Choose Write and execute `0xAB`. L1 marks the line dirty. Read decimal address `4160` to retrieve the same byte.
+4. Choose a recorded operation and press Replay. Step through its events. The path and address follow the recording. Cache contents and session totals continue to show the latest state.
+5. Clear removes the recordings. Reset also clears memory and counters. Configure lets you edit a preset or change the number of levels. Apply & reset starts a fresh simulation only after validation succeeds.
 
 ## Run a trace
 
@@ -10,7 +18,7 @@ From the repository root after npm ci, run `node --experimental-strip-types exam
 
 Import from src/core/index.ts. Check the ok discriminant on initialization and operation results. See [the example](examples/trace.ts) and [configuration and event semantics](docs/SIMULATION_MODEL.md).
 
-Run `node --experimental-strip-types examples/cache.ts` to compare LRU and FIFO on the same addresses. The example uses a two-way fully associative cache. Change ways to 1 for direct mapping. Omit cache to run the original RAM model. The browser remains a roadmap shell.
+Run `node --experimental-strip-types examples/cache.ts` to compare LRU and FIFO on the same addresses. The example uses a two-way fully associative cache. Change ways to 1 for direct mapping. Omit cache to run the original RAM model.
 
 Run `node --experimental-strip-types examples/hierarchy.ts` for a three-level trace ending at 879 ticks. Pass `hierarchy: exampleHierarchy()` in place of cache, or supply your own ordered levels. Each level links to the next by ID and the final one links to ram. Levels share a line size. The model is serial and supports one requester. Costs are illustrative.
 
@@ -25,7 +33,7 @@ npm run dev
 
 Open the URL Vite prints. Run npm test for headless Vitest tests, npm run typecheck for both compilation targets, npm run lint for ESLint, and npm run format:check for Prettier. Use npm run format to apply formatting. Run npm run build to create dist/ and npm run preview to serve that build locally. npm run verify runs the same checks as GitHub Actions.
 
-React and Vite serve a static TypeScript application. The separate core compilation target excludes browser APIs. The app will submit commands and display engine results. No backend or deployment is configured.
+React and Vite serve a static TypeScript application. The separate core compilation target excludes browser APIs. The app submits commands and displays engine results. No backend or deployment is configured.
 
 ## Project guide
 

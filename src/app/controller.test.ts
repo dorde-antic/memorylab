@@ -140,3 +140,14 @@ it("trims whole traces to the event budget but keeps a single oversized operatio
   expect(lab.selected!.events[0]?.kind).toBe("started");
   expect(lab.event?.kind).toBe("completed");
 });
+
+it("reports the exact one-byte range without committing an oversized write", () => {
+  const lab = new Playground(ram);
+  const before = lab.snapshot;
+  expect(lab.execute({ ...write, value: "256" })).toMatchObject({
+    field: "value",
+    code: "range",
+    message: expect.stringContaining("0 to 255"),
+  });
+  expect(lab.snapshot).toBe(before);
+});

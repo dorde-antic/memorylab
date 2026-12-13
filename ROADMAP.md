@@ -52,7 +52,7 @@ This file is the source of truth for milestone status. Authorized through M4. Co
 
 ## M4 — Interactive Visualization
 
-- **Status** In progress
+- **Status** Complete
 - **Objective** Let users inspect each step of a real operation.
 - **Scope** Architecture editing, address breakdown, line and set views, execution controls, timeline, hit and miss markers, metrics, reset and replay.
 - **Dependencies** M3 snapshots, events and diagnostics.

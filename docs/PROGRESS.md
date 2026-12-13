@@ -61,3 +61,11 @@ npm run verify passed both type checks, lint, formatting, 215 tests and producti
 2. Replace the introductory view with the playground. Retain the roadmap. Separate the architecture draft, operation form, selectable hierarchy, address and cache inspectors, event replay and aggregate metrics. Label the committed snapshot separately from the replay cursor.
 3. Exercise configuration, controller, rendering and scaling with Node tests. Seek independent review and attempt desktop and mobile browser checks.
 4. Update the walkthrough, decisions and model boundaries. Run the full suite and record acceptance and any verification limitations before a local M4 commit. Stop before workloads.
+
+### 2026-12-13 · M4 acceptance
+
+Verified a local checkout of 56f7098. Corrected eleven Prettier failures. Added precise large-capacity units, singular tick labels and a numeric range for rejected writes. Regression tests cover the rendered warm result, 1 EiB and atomic rejection of 256 for one byte. Both TypeScript checks, ESLint, Prettier, 272 tests across 16 files and the Vite production build passed.
+
+Under an explicit one-session exception, browser checks at 1280 and 375 CSS pixels confirmed the 97 then 1 tick trace, dirty write and decimal readback, replay and stepping without mutation, Clear versus Reset, level addition and removal, invalid ways focus, Escape restoration, keyboard submission and RAM-only operation. No horizontal page overflow appeared at either width. The production preview confirmed the corrected diagnostic, 1 tick and 1 EiB labels and exact 2^53 + 1 address with offset 1. Mobile coverage used a resized browser viewport. The permanent rules remain in force.
+
+Replay presents recorded events alongside live totals and the latest cache snapshot. The newest whole recording can exceed the history budget. No model changes or outstanding M4 acceptance failures.

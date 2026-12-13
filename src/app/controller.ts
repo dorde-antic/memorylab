@@ -105,7 +105,15 @@ export class Playground {
       operation = { kind, address: address.value, size };
     }
     const result = this.simulation.execute(operation);
-    if (!result.ok) return result.diagnostic;
+    if (!result.ok) {
+      const problem = result.diagnostic;
+      if (problem.field === "value" && problem.code === "range")
+        return {
+          ...problem,
+          message: `Enter a value from 0 to ${(1n << BigInt(8 * size)) - 1n} for this write size`,
+        };
+      return problem;
+    }
     const { events, value } = result;
     const start = events[0];
     const summary = events.find((event) => event.kind === "advanced");

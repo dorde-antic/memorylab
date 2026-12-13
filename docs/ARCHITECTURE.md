@@ -35,3 +35,9 @@ The public entry exports exampleHierarchy(), a factory of editable example data.
 hierarchy.ts composes stages in the validated order. A frame holds a suspended generator and the reason for the incoming request. Local actions go straight to the trace. A yielded transfer pushes the next frame or calls the backing RAM port. A returned value resumes the suspended parent. A dirty victim completes its trip before the parent requests replacement data. The explicit frame stack is local to one synchronous operation.
 
 Each stage owns its sets and replacement policy. The hierarchy port owns per-level traffic counters and RAM service totals. simulation.ts assigns absolute timestamps, event sequences and the common operation ID. inspectHierarchy returns fresh data. No caller can directly change a level. See [ADR 0005](decisions/0005-linear-hierarchy.md) and [the runnable hierarchy example](../examples/hierarchy.ts).
+
+## M4 · Interactive playground
+
+The Playground controller owns one simulation, its latest detached snapshot and a bounded list of operation records. A successful command refreshes the snapshot once. Presets and custom drafts use the same validation path. Applying a valid draft swaps the session atomically. An invalid edit leaves the previous simulation and history intact.
+
+React owns form text, focus, selected level and inspection windows. The hierarchy displays up to three caches at a time, metrics five levels, the timeline seven events and the cache inspector four ways and sixteen bytes at a time. Address and set inputs retain bigint precision. The engine still pays the cost of producing a complete snapshot of populated state. See [ADR 0006](decisions/0006-playground.md).

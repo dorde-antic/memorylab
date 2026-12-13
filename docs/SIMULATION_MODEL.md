@@ -126,3 +126,11 @@ Total latency equals the sum of all lookupTicks plus ram.serviceTicks. Link tran
 With lookup costs 1, 3 and 5 ticks and RAM read/write costs 11 and 17, a cold read takes 20 ticks. A subsequent hit in the second level takes 4. With one 4-byte line in each level, an allocating write to address 14 takes 20 ticks. A conflicting read at 6 then costs 45 ticks. The first cache looks up once, each deeper cache looks up twice, RAM writes the dirty victim once and reads the new line once. The total is 65 ticks across two external operations.
 
 The three-level preset in examples/hierarchy.ts uses different illustrative costs. Nine cold reads at a 4096-byte stride take 873 ticks. Revisiting address 0 hits L2 for 5 ticks, then L1 for 1 tick. The end time is 879 ticks.
+
+## M4 · Reading engine output
+
+The public helper `inspectAddress(address, addressBits, cache)` validates geometry and uses the existing decoder. It returns binary and hexadecimal text, arithmetic fields and bit widths. A single set or a one-byte line takes zero bits for that field. Widths are null when no contiguous split fits. A representable address can be inspected even if execution would exceed RAM capacity.
+
+`cacheRatios(cache)` reports local hit and miss percentages to one decimal place with exact integer rounding. An unaccessed level shows a dash. Session totals count successful demand operations. Internal transfers and split accesses can contribute several lookups to an operation.
+
+The selected event carries its original tick. The recorded result and latency summarize the whole operation. The advanced event reports the total cost already incurred. Replay never advances the clock. The latest snapshot cannot reconstruct historical line contents. No execution or timing rules changed in M4.
