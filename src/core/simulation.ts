@@ -1,3 +1,4 @@
+import { createCache } from "./cache.ts";
 import type {
   Config,
   Execution,
@@ -17,12 +18,17 @@ export function createSimulation(input: Config): Initialization {
   const checked = validateConfig(input);
   if (!checked.ok) return checked;
   const config = checked.value;
-  return initialize(config, createMemory(config));
+  const ram = createMemory(config);
+  return initialize(
+    config,
+    config.cache ? createCache(config.cache, config.byteOrder, ram) : ram,
+  );
 }
 
 function initialize(config: Config, memory: MemoryComponent): Initialization {
   const copyConfig = () => ({
     ...config,
+    ...(config.cache ? { cache: { ...config.cache } } : {}),
     accessSizes: [...config.accessSizes],
   });
   const lifecycle = (kind: LifecycleEvent["kind"]): LifecycleEvent => ({
@@ -46,7 +52,7 @@ function initialize(config: Config, memory: MemoryComponent): Initialization {
     const operation = validated.value;
     const { kind, address, size } = operation;
     const start = counters.totalLatency;
-    const { value, latency } = memory.access(operation);
+    const { value, latency, actions = [] } = memory.access(operation);
     if (kind === "read") {
       counters.reads++;
       counters.bytesRead += BigInt(size);
@@ -57,17 +63,23 @@ function initialize(config: Config, memory: MemoryComponent): Initialization {
     counters.totalLatency += latency;
     const operationId = counters.reads + counters.writes;
     const stamp = (tick: bigint) => ({
-      component: "ram" as const,
+      component: config.cache ? ("cache" as const) : ("ram" as const),
       operationId,
       sequence: ++sequence,
       tick,
     });
+    let tick = start;
     return {
       ok: true,
       value,
       events: [
         { ...stamp(start), kind: "started", operation },
-        { ...stamp(start), kind, address, size, value },
+        ...actions.map((action) => {
+          const event = { ...stamp(tick), ...action };
+          tick += action.latency;
+          return event;
+        }),
+        { ...stamp(tick), kind, address, size, value },
         { ...stamp(counters.totalLatency), kind: "advanced", latency },
         { ...stamp(counters.totalLatency), kind: "completed", value },
       ],
@@ -101,6 +113,7 @@ function initialize(config: Config, memory: MemoryComponent): Initialization {
         config: copyConfig(),
         time: counters.totalLatency,
         memory: memory.inspect(),
+        ...(memory.inspectCache ? { cache: memory.inspectCache() } : {}),
         metrics: { ...counters, operations, averageLatency },
       };
     },

@@ -4,7 +4,7 @@ M1 implements a serialized architectural model. Ticks are abstract units with no
 
 ## Configuration and addresses
 
-All Config fields are required. Use plain data objects. Unknown enumerable string fields are rejected.
+All base Config fields are required. Omit cache for RAM-only execution. Use plain data objects. Unknown enumerable string fields are rejected.
 
 | Field                     | Accepted values                                                                                             |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -45,7 +45,7 @@ snapshot returns detached config, time, metrics and memory sorted by ascending a
 
 Use structuredClone for lossless transfer. Raw JSON.stringify cannot encode bigint. For external JSON convert each bigint to a decimal string with a replacer, then validate by schema and restore only bigint fields. Parse address strings with parseAddress. Numeric sizes and bytes remain numbers. There is no snapshot import or persistence API in M1.
 
-## M2 and M3 design — caches and hierarchies
+## M2 · Single cache
 
 For address A, positive line size B in bytes and positive set count S, decode using integer arithmetic.
 
@@ -57,11 +57,34 @@ For address A, positive line size B in bytes and positive set count S, decode us
 | Tag         | floor(block / S) |
 | Line base   | A − offset       |
 
-Require data capacity to equal B × S × ways with positive integral ways. One way gives direct mapping and one set gives full associativity. Only display contiguous index and offset bit fields when their sizes permit that decomposition. Validate incomplete final lines or explicitly define their behavior before supporting them.
+The optional cache object requires all seven fields.
 
-- Start with invalid, clean lines. A lookup hits exactly when a valid way in the selected set matches the tag. A miss may trigger a fill. Prefer an invalid way before selecting a valid victim via the configured policy. Track replacement state separately per instance and set, documenting updates on hits, fills and invalidations and deterministic tie breaking.
-- Read misses fetch the line from the next component. On a write miss, write-allocate fills before updating, while no-write-allocate forwards without installing. On resident writes, write-through propagates the change downstream and write-back marks the line dirty. Write a dirty victim back using its **old** tag and set before reuse. Reject unsupported policy combinations.
-- Define connectivity, inclusion rules, transfer costs and supported line sizes before enabling multi-level execution. Charge each serialized lookup, transfer and lower-level service once. Nested durations already included in a parent request must never be added again to its elapsed time.
-- Classify each demand lookup at each level once. Hits plus misses equal classified demand lookups at that level. Divide each by that same count for its ratio, leaving both unavailable at zero. Track internal fills and write-backs separately from external requests. Count an eviction only when displacing a valid line. Occupancy cannot exceed configured capacity.
+| Field         | Rule                                                                                                                         |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| capacity      | Positive bigint data bytes, divisible by lineSize × ways. Metadata is excluded. Capacity may exceed RAM.                     |
+| lineSize      | Integer 1–4096 bytes dividing RAM capacity exactly. This bounds temporary transfer buffers and prevents partial final lines. |
+| ways          | Positive safe integer. One way is direct mapping. One set is fully associative.                                              |
+| lookupLatency | Nonnegative bigint ticks per line lookup.                                                                                    |
+| replacement   | lru or fifo                                                                                                                  |
+| writePolicy   | write-back or write-through                                                                                                  |
+| allocation    | write-allocate or no-write-allocate                                                                                          |
 
-These rules omit speculative accesses, overlapping requests, bandwidth limits, DRAM scheduling, contention, coherence and NUMA effects. Any later model introducing these behaviors must update the timing and consistency rules and add independently calculated traces before claiming support.
+Set count equals capacity divided by lineSize × ways. All divisions for addresses are exact bigint integer operations. Non-power-of-two geometries use arithmetic indexing and may lack contiguous index and offset bit fields.
+
+### State transitions
+
+Validate the whole transfer before any lookup. Split it at line boundaries in ascending address order, even when a later fragment evicts an earlier one. One external operation may therefore cause several demand lookups. Each lookup hits exactly when a resident way in its set has the requested tag. Missing ways are invalid and cannot hit. Consume unused ways in ascending order before replacing a valid line. Each set has an oldest-first queue. Fills append the selected way after removing its prior position. LRU moves hits to the end. FIFO leaves hits in place.
+
+Read misses and write-allocate misses fetch a full line, including for a full-line store. Evicting a dirty line first writes its bytes to (old tag × set count + set) × lineSize. No-write-allocate misses forward only the store fragment without changing residency or queue order. Resident writes update cached bytes. Write-back marks the line dirty even if the value is unchanged. Write-through forwards the fragment immediately and keeps the line clean.
+
+snapshot().memory shows backing RAM, which can lag dirty data. snapshot().cache contains valid resident lines in set and way order, address-ordered byte arrays, replacementOrder and bigint counters. Occupancy equals line count times lineSize. hits + misses = lookups. fills count installed lines, evictions count displaced valid lines and writeBacks count dirty evictions. Reset discards all cache and RAM contents, including dirty bytes, and clears ordering and counts.
+
+### Timing and worked traces
+
+Cached events identify the cache as the servicing component. After started, each lookup costs lookupLatency. Eviction costs zero. A write-back or forward costs writeLatency and a fill costs readLatency, regardless of transfer size. Actions carry their starting ticks. The aggregate read or write occurs after the last action at completion. advanced summarizes the entire elapsed latency and completed closes the operation. Count the summary once. Internal transfers do not increment external operation or byte counts.
+
+With 4-byte lines, 8 bytes of data, one way, 2-tick lookups, 7-tick reads and 11-tick writes, write byte 0 with write-allocate and write-back. Completion is at tick 9. Read byte 1 at tick 11 after a hit. Read byte 8 in the same set. The lookup ends at 13, dirty write-back ends at 24 and the fill ends at 31.
+
+With two ways instead, read addresses 0, 4, 1, 8, 2. LRU preserves the recently reused first line and finishes in 31 ticks with two hits. FIFO evicts it and takes 38 ticks with one hit. See examples/cache.ts.
+
+The model excludes transfer bandwidth, parallel requests, prefetching, coherence and NUMA.

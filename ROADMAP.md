@@ -1,6 +1,6 @@
 # MemoryLab roadmap
 
-This file is the source of truth for milestone status. Authorized through M1. Completion requires the checks in [AGENTS.md](AGENTS.md) as well as the acceptance criteria below. Each milestone depends on the completed work of its predecessors. The scope follows the initial project brief.
+This file is the source of truth for milestone status. Authorized through M2. Completion requires the checks in [AGENTS.md](AGENTS.md) as well as the acceptance criteria below. Each milestone depends on the completed work of its predecessors. The scope follows the initial project brief.
 
 ## M0 — Engineering Foundation
 
@@ -28,7 +28,7 @@ This file is the source of truth for milestone status. Authorized through M1. Co
 
 ## M2 — Cache Architecture
 
-- **Status** Planned
+- **Status** Complete
 - **Objective** Explain how a single cache classifies and serves requests.
 - **Scope** Tag, set index and offset decoding, lines, sets, valid and dirty state, direct mapping, set and full associativity, replacement, allocation and write policies.
 - **Dependencies** M1 component contract and backing memory.

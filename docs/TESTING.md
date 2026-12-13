@@ -13,3 +13,7 @@ Run npm test -- src/core for portable API, validation, RAM and integration tests
 - Exercise repeated bytes, adjacent offsets, set collisions, full capacity, invalid lines, victim selection, dirty evictions, allocation choices, write-through and write-back. Check child requests and accumulated latency across levels.
 - Verify classified hits plus misses equal classified accesses per level, invalid lines never hit and occupancy stays within capacity. Check seeded locality traces and local versus remote NUMA routes when available.
 - Add a minimal regression fixture for each defect. Never generate oracles with production functions. Later property tests can round-trip address fields and compare short generated traces with a simple reference model. Add browser interaction tests when editors and stepping arrive.
+
+## Cache verification
+
+Run npm test -- src/core and node --experimental-strip-types examples/cache.ts. The hand traces in cache-integration.test.ts check conflict timing, policy transitions, reset and detached cache records. geometry.test.ts covers invalid configurations and exact nonbinary address decomposition. replacement.test.ts exercises queues independently. For cache-reference.test.ts the independent oracle is a DataView over ordinary bytes. Compare overlapping stores and reads across both byte orders and all policy combinations. Check occupancy and classification after each pair of operations.

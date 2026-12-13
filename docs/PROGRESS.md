@@ -26,3 +26,16 @@ The user confirmed completion of the outstanding local browser verification. Tog
 ### 2026-12-13 · M1 complete
 
 Implemented exact addresses, sparse RAM, validated transfers, deterministic events, reset and detached metrics. Separate RAM and QA agents supplied component and integration cases. Independent review identified malformed sequence handling. Five regression cases failed before the array guard and passed afterward. npm run verify passed both TypeScript targets, ESLint, Prettier, 96 tests and Vite build. The Node example returned 171 and 8 ticks. No remote CI run. The model serializes all requests and has no caches at this milestone. Next milestone is M2.
+
+## M2 · Implementation plan
+
+1. Keep uncached configurations compatible. Validate optional cache geometry, integer address decomposition and explicit policies.
+2. Compose a single sparse cache over RAM with independent per-set replacement state. Split cross-line requests in address order and account for lookup, fill, forwarding and dirty eviction costs.
+3. Include per-line events and detached cache state in the existing execution API. Verify with hand traces and independent reference memory.
+4. Update examples, documentation, shell milestone expectations and roadmap after verification. Exclude hierarchies, coherence and interactive controls.
+
+### 2026-12-13 · M2 complete
+
+The single-cache port supports arithmetic geometry, LRU and FIFO, independent allocation and write policies, cross-line accesses, dirty write-back and detached cache inspection. RAM-only callers retain M1 behavior. All acceptance checks passed. Cold ways never hit, occupancy stays bounded, lookup counts balance, dirty bytes survive conflicts and reset reproduces policy decisions.
+
+npm run verify passed both type checks, lint, formatting, 163 tests and production build. The cache example produced 31 ticks for LRU and 38 for FIFO. The committed DataView suite covers 16 configurations and 240 operations. A separate independent Node review compared 15,360 requests across 128 configurations, including 1,024 atomic rejections. No blocking findings. M2 models one cache with serialized RAM costs. M3 is next.

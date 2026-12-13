@@ -1,45 +1,7 @@
-import type {
-  Config,
-  Diagnostic,
-  Failure,
-  Operation,
-  Result,
-} from "./contracts.ts";
+import { reject, record, unexpected } from "./diagnostics.ts";
+import { validateCache } from "./geometry.ts";
+import type { Config, Operation, Result } from "./contracts.ts";
 
-function reject(
-  code: Diagnostic["code"],
-  field: string,
-  message: string,
-  input: unknown,
-): Failure {
-  const received =
-    input === null
-      ? "null"
-      : typeof input === "object"
-        ? Array.isArray(input)
-          ? "array"
-          : "object"
-        : String(input);
-  return { ok: false, diagnostic: { code, field, message, received } };
-}
-function record(input: unknown): input is Record<string, unknown> {
-  return (
-    typeof input === "object" &&
-    input !== null &&
-    !Array.isArray(input) &&
-    [Object.prototype, null].includes(Object.getPrototypeOf(input))
-  );
-}
-function unexpected(input: Record<string, unknown>, fields: string[]) {
-  const key = Object.keys(input).find((k) => !fields.includes(k));
-  if (key !== undefined)
-    return reject(
-      "unsupported",
-      key,
-      "Remove this unsupported field",
-      input[key],
-    );
-}
 function validWidth(bits: unknown): bits is number {
   return (
     typeof bits === "number" &&
@@ -189,7 +151,12 @@ export function validateConfig(input: unknown): Result<Config> {
       );
     sizes.push(size);
   }
+  const cache = Object.hasOwn(input, "cache")
+    ? validateCache(input.cache, capacity)
+    : undefined;
+  if (cache && !cache.ok) return cache;
   const value = {
+    ...(cache ? { cache: cache.value } : {}),
     addressBits,
     capacity,
     initialByte,

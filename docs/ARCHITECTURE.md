@@ -21,3 +21,9 @@ Callers import only src/core/index.ts. Domain types have no outward dependencies
 contracts.ts defines the data and component contracts. validation.ts checks the configuration and operations. simulation.ts exports createSimulation, validates and copies inputs and injects sparse RAM from memory.ts into a serial executor. RAM owns its map and exposes access, inspect and reset internally. The executor owns counts, logical time and event numbering. Public methods execute and run return per-call records. snapshot returns detached data. reset starts a new epoch. See [transfer decision](decisions/0003-transfers.md).
 
 React owns drafts and user selections. Derive displays from returned records. Keep workload generation outside the engine and feed generated operations through the same API. A future worker can carry plain commands and results via structured cloning. File codecs belong at the persistence boundary. No worker, workload generators or storage are needed in M0.
+
+## Single cache composition
+
+The factory passes either RAM or a cache wrapping RAM to the same executor. geometry.ts validates cache configuration and decodes addresses. cache.ts owns a sparse map of sets and per-instance counters. replacement.ts creates one independent order per set. bytes.ts converts between transfer values and address-ordered bytes for both components. diagnostics.ts shares validation helpers. Only validated demands reach the port. Internal fills and write-backs use full lines independently of external accessSizes.
+
+The cache returns ordered CacheAction records with durations. The executor supplies absolute ticks and sequence numbers. inspect returns backing RAM. inspectCache returns detached lines, replacement order and counters. See [ADR 0004](decisions/0004-single-cache.md).
