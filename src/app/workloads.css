@@ -106,3 +106,19 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.numa,
+.routes {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-width: 0;
+}
+.routes {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  background: #f5f7fa;
+}
+.routes input[type="range"] {
+  accent-color: var(--accent);
+  padding: 0;
+}

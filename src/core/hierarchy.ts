@@ -21,9 +21,13 @@ export function createHierarchy(
   config: readonly CacheLevel[],
   order: Config["byteOrder"],
   ram: MemoryComponent,
+  makeStage: (
+    level: CacheLevel,
+    order: Config["byteOrder"],
+  ) => ReturnType<typeof cacheStage> = cacheStage,
 ): MemoryComponent {
   const levels = config.map((level) => ({
-    stage: cacheStage(level, order),
+    stage: makeStage(level, order),
     id: level.id,
     next: level.next,
     stats: coldLevel(),

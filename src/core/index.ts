@@ -10,3 +10,5 @@ export {
   type RunSummary,
   type Comparison,
 } from "./comparison.ts";
+export { exampleNuma, type NumaTopology } from "./numa-topology.ts";
+export { runNuma, type NumaReport } from "./numa.ts";

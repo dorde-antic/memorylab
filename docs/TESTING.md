@@ -43,3 +43,13 @@ Run `npm test -- workload comparison` for generator vectors, input boundaries, p
 3. Edit B, copy the same settings as A using the classic preset and change L1 replacement to FIFO. Save and compare. Check both policies in the export. Import a text file containing `write 0 1 171` and `read 0 1` on separate lines. Inspect B and expect 0xAB.
 4. Replace the second line with `write 0 1 256`. Expect a line 2 value error and unchanged playground. Clear the trace and compare. Expect zero counts and unavailable mean and ratios.
 5. Check keyboard navigation, dialog cancellation, export, focus after inspection and stacked comparisons at phone width.
+
+## M6 · NUMA acceptance
+
+Run `npm test -- numa` for topology, routing, cross-page reads and writes, shared and private visibility, reproducibility, invalid inputs and server-rendered reports. The M4 launch command still applies.
+
+1. On a fresh classic configuration select Repeated, start 0, size 1 and count 2. Open Multi-core and NUMA and run the example. Expect 98 ticks, one local RAM request and a shared L1 hit on Next.
+2. Change private levels to 1. Expect 102 ticks with an L2 hit on C2. Change to 3. Expect 254 ticks with one local and one remote service. Pin affinity to C0 and expect 98 ticks.
+3. Restore the example, choose fixed placement 1 and expect 138 ticks and one remote request. Enter an unknown core and check the affinity error.
+4. With the default alternating cores, set one private level and use custom lines `write 0 1 77` and `read 0 1`. Expect a diagnostic on operation 2. Choose zero private levels and inspect the second value, 0x4D.
+5. Check keyboard operation, narrow layout, empty results and clearing stale reports on edits.

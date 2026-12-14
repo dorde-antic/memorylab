@@ -7,11 +7,13 @@ it("exposes only the supported headless API in Node", () => {
     "compareWorkload",
     "createSimulation",
     "exampleHierarchy",
+    "exampleNuma",
     "exportComparison",
     "formatAddress",
     "inspectAddress",
     "parseAddress",
     "prepareWorkload",
+    "runNuma",
     "validateConfig",
   ]);
 });

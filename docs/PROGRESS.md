@@ -84,3 +84,16 @@ Implemented five workload modes, exact text import, isolated A/B comparison, tra
 A failing test showed that checking only sampled addresses on B could accept an oversized random window. Both full specifications now pass validation before either simulation starts. Both consume the same canonical array. A separate Node run confirmed identical results after swapping sides for all four generators, including 4096 random reads. The default repeated pair took 98 versus 160 ticks.
 
 npm run verify passed both type checks, ESLint, Prettier, 314 tests across 19 files and the production build. Runs are synchronous and capped at 4096 operations. Replaying a selected side avoids retaining two full histories. Locality measures adjacent spans and reused starting addresses. Browser checks remain with the user per AGENTS.md, including local file selection, download, focus and responsive layout. See TESTING.md. No automated blockers. M6 remains unauthorized.
+
+## M6 · Implementation plan
+
+1. Validate processors, core IDs, node costs, page placement, sharing depth and a cyclic affinity schedule against architecture A.
+2. Feed M5 demands through M3 cache stages, sharing only the configured suffix. Charge directed costs at actual RAM service. Reject unsafe line sharing before execution.
+3. Add a NUMA experiment and routed report to the workload panel. Test hand traces, policy boundaries, invalid topology, reproducibility and rendering.
+4. Update the model and acceptance guides, verify all milestones and stop before M7.
+
+### 2026-12-13 · M6 implementation
+
+Added configurable topology, cyclic scheduling, private and shared cache paths, fixed, interleaved and first-touch placement, directed RAM costs and per-operation reports. The workload panel uses architecture A without changing the existing playground. Reviewed dirty eviction addressing, split spans and exact page indices. The implementation uses one backing store with page routing instead of duplicate stores. No new dependencies. Private cross-core writes are conservatively rejected. No coherence, contention or parallel execution. M5 and M6 manual acceptance remain with the user.
+
+Automated verification passed both TypeScript targets, ESLint, Prettier, 347 tests across 21 files and the Vite production build. The 33 NUMA cases include the classic 98, 102, 254 and 138 tick examples. The workspace rejected creation of .git/index.lock, so the local commit requires a separate checkout and bundle transfer.

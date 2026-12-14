@@ -22,9 +22,10 @@ it("exposes all ten objectives as native disclosures", () => {
 });
 it("distinguishes available visualization from future milestones", () => {
   expect(milestones[5]?.status).toBe("Implemented · pending user acceptance");
-  expect(milestones.slice(6).every((m) => m.status === "Planned")).toBe(true);
+  expect(milestones[6]?.status).toBe("Implemented · pending user acceptance");
+  expect(milestones.slice(7).every((m) => m.status === "Planned")).toBe(true);
   expect(html).toContain("The memory engine runs in Node.js");
-  expect(html.match(/>Planned</g)).toHaveLength(4);
+  expect(html.match(/>Planned</g)).toHaveLength(3);
 });
 it.each([
   "",

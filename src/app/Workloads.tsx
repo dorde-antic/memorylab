@@ -3,12 +3,14 @@ import {
   compareWorkload,
   exportComparison,
   type Comparison,
+  type NumaReport,
   type Config,
   type Diagnostic,
   type Operation,
   type RunSummary,
   type WorkloadSpec,
 } from "../core";
+import { Numa } from "./Numa";
 import { Architecture } from "./Architecture.tsx";
 import { ramPreset } from "./architecture.ts";
 import { average, bytes, ticks } from "./format";
@@ -111,7 +113,9 @@ export function Workloads({ config, inspect }: Props) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [inspected, setInspected] = useState<Side>();
+  const [numa, setNuma] = useState<NumaReport | string>();
   function clear() {
+    setNuma(undefined);
     setReport(undefined);
     setError("");
     setInspected(undefined);
@@ -154,18 +158,21 @@ export function Workloads({ config, inspect }: Props) {
       </label>
     );
   }
+
+  const { count, start, size, stride, seed, slots, text } = fields;
+  const base = { count, start, size: Number(size) };
+  const spec: WorkloadSpec =
+    kind === "custom"
+      ? { kind, text }
+      : kind === "random"
+        ? { kind, ...base, seed, slots }
+        : kind === "strided"
+          ? { kind, ...base, stride }
+          : { kind, ...base };
   function compare() {
-    clear();
-    const { count, start, size, stride, seed, slots, text } = fields;
-    const base = { count, start, size: Number(size) };
-    const spec: WorkloadSpec =
-      kind === "custom"
-        ? { kind, text }
-        : kind === "random"
-          ? { kind, ...base, seed, slots }
-          : kind === "strided"
-            ? { kind, ...base, stride }
-            : { kind, ...base };
+    setReport(undefined);
+    setError("");
+    setInspected(undefined);
     const result = compareWorkload(spec, pair.a, pair.b);
     if (result.ok) setReport(result.value);
     else setError(result.diagnostic.field + " — " + result.diagnostic.message);
@@ -269,6 +276,13 @@ export function Workloads({ config, inspect }: Props) {
             </button>
           </form>
           {error && <p role="alert">{error}</p>}
+          <Numa
+            config={pair.a}
+            spec={spec}
+            loading={loading}
+            result={numa}
+            setResult={setNuma}
+          />
           <div className="pair">
             {sides.map((side) => {
               const c = pair[side],

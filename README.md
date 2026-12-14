@@ -2,7 +2,7 @@
 
 An educational computer memory simulator in development. The aim is to let learners follow a request through a configurable memory hierarchy and compare architectural choices using reproducible traces.
 
-**M5 · Workloads and performance analysis.** Run the playground with the commands below or use the same headless engine from TypeScript.
+**M6 · Multi-core and NUMA.** Run the playground with the commands below or use the same headless engine from TypeScript.
 
 ## Try a cache hit
 
@@ -26,6 +26,12 @@ read 16 1
 ```
 
 See the [workload model](docs/SIMULATION_MODEL.md#m5--reproducible-workloads) for limits, seeds, locality and metric definitions.
+
+## Explore NUMA
+
+In Workloads and performance, choose two repeated one-byte reads starting at 0. Open **Multi-core and NUMA · Architecture A** and select **Run NUMA**. With the classic hierarchy and example topology the shared L1 serves the second core in one tick. Set private levels to 3 and rerun. The second core now fetches the page from node 0, raising the total from 98 to 254 ticks. Pin affinity to C0 to recover the warm hit.
+
+See [routing and placement](docs/SIMULATION_MODEL.md#m6--scheduling-placement-and-timing) for the cost matrix and private-write restrictions.
 
 ## Run a trace
 

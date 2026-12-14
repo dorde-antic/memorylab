@@ -1,6 +1,6 @@
 # MemoryLab roadmap
 
-This file is the source of truth for milestone status. Authorized through M5. Completion requires the checks in [AGENTS.md](AGENTS.md) as well as the acceptance criteria below. Each milestone depends on the completed work of its predecessors. The scope follows the initial project brief.
+This file is the source of truth for milestone status. Authorized through M6. Completion requires the checks in [AGENTS.md](AGENTS.md) as well as the acceptance criteria below. Each milestone depends on the completed work of its predecessors. The scope follows the initial project brief.
 
 ## M0 — Engineering Foundation
 
@@ -76,7 +76,7 @@ This file is the source of truth for milestone status. Authorized through M5. Co
 
 ## M6 — Multi-Core and NUMA
 
-- **Status** Planned
+- **Status** Implemented · pending user acceptance
 - **Objective** Isolate the effects of affinity and memory placement.
 - **Scope** Configurable processors, cores, private and shared caches, NUMA nodes, local and remote costs, placement and affinity experiments.
 - **Dependencies** M5 workloads and M3 connectivity.
