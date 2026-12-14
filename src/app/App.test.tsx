@@ -24,9 +24,10 @@ it("distinguishes available visualization from future milestones", () => {
   expect(milestones[5]?.status).toBe("Implemented · pending user acceptance");
   expect(milestones[6]?.status).toBe("Implemented · pending user acceptance");
   expect(milestones[7]?.status).toBe("Implemented · pending user acceptance");
-  expect(milestones.slice(8).every((m) => m.status === "Planned")).toBe(true);
+  expect(milestones[8]?.status).toBe("Implemented · pending user acceptance");
+  expect(milestones.slice(9).every((m) => m.status === "Planned")).toBe(true);
   expect(html).toContain("The memory engine runs in Node.js");
-  expect(html.match(/>Planned</g)).toHaveLength(2);
+  expect(html.match(/>Planned</g)).toHaveLength(1);
 });
 it.each([
   "",

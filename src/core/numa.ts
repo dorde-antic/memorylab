@@ -86,11 +86,16 @@ function checkSharing(ops: Operation[], t: NumaTopology, line: bigint) {
   }
 }
 
-export function runNuma(
+export function prepareNuma(
   spec: WorkloadSpec,
   input: Config,
   settings: unknown,
-): Result<NumaReport> {
+): Result<{
+  config: Config;
+  chain: readonly CacheLevel[];
+  topology: NumaTopology;
+  operations: Operation[];
+}> {
   const checked = validateConfig(input);
   if (!checked.ok) return checked;
   const config = checked.value;
@@ -137,6 +142,22 @@ export function runNuma(
   const error = t.mode !== "msi" && checkSharing(batch.value, t, BigInt(line));
   if (error) return error;
 
+  return {
+    ok: true,
+    value: { config, chain, topology: t, operations: batch.value },
+  };
+}
+
+export function runNuma(
+  spec: WorkloadSpec,
+  input: Config,
+  settings: unknown,
+): Result<NumaReport> {
+  const prepared = prepareNuma(spec, input, settings);
+  if (!prepared.ok) return prepared;
+  const { config, chain, topology: t, operations } = prepared.value;
+  const first = chain[0];
+  const line = first?.lineSize ?? 1;
   const report: NumaReport = {
     config,
     topology: t,
@@ -241,7 +262,7 @@ export function runNuma(
     ports.set(core, path);
     return path;
   }
-  for (const [i, operation] of batch.value.entries()) {
+  for (const [i, operation] of operations.entries()) {
     const core = schedule(t, i);
     const { id: processor, node: source } = processors.get(core)!;
     transfers = [];

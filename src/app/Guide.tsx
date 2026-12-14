@@ -33,6 +33,12 @@ export function Guide() {
         write-allocate brings the line in. No-write-allocate forwards the write
         without installing a line.
       </p>
+      <h3>Learn through experiments</h3>
+      <p>
+        Open Guided experiments. Pick a lesson, predict a result and check it.
+        Change the trace or either architecture to test your reasoning. A lesson
+        leaves your playground intact.
+      </p>
       <h3>Compare workloads</h3>
       <p>
         Open Workloads and performance. A starts as a copy of the initial

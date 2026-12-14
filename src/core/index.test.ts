@@ -12,6 +12,7 @@ it("exposes only the supported headless API in Node", () => {
     "formatAddress",
     "inspectAddress",
     "parseAddress",
+    "prepareNuma",
     "prepareWorkload",
     "runNuma",
     "validateConfig",

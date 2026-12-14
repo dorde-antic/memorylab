@@ -189,3 +189,7 @@ Each resident private copy tracks byte offsets its core actually read or wrote s
 Choose `next-line` with at least one cache and zero private levels. If the last first-level fragment of a demand read missed, issue a single full-line read immediately after that demand for the following mapped line. Skip writes, hits and the end of RAM. A prefetch can hit, change replacement order, establish a first-touch home or evict dirty data. It never triggers another prefetch or consumes an affinity slot.
 
 The extra read completes before the next demand. Its latency is included once in the triggering operation and the total. Prefetch ticks are a subtotal. Terminal counts include all extra transfers. There is no assumed overlap or guarantee of faster execution.
+
+## M8 · Prediction scoring
+
+Both sides start cold with the same ordered custom demands. Grading compares the chosen metric as exact integers across the complete trace. A and B mean the side with fewer ticks, evictions, remote RAM requests or false sharing invalidations. Equal values require Tie. Invalid or empty exercises have no grade. The first 32 operations are available for synchronized inspection. Comparison events come from deterministic cold replay. Routed evidence comes from demand records, including interventions and prefetches. Timing and ownership rules are unchanged.

@@ -110,3 +110,16 @@ Automated verification passed both TypeScript targets, ESLint, Prettier, 347 tes
 Selected MSI and a separate blocking next-line mode. An exclusive clean state and overlapping contention would require additional protocol and scheduling decisions. Verified private ownership, split operations, invalidation of disjoint and overlapping byte ranges, dirty interventions, replacement order and prefetch pollution. The route inspector uses engine records. No new dependencies. A separate Node Buffer comparison covered 17,280 operations across 96 configurations with matching values and latency sums. The focused NUMA and coherence suites passed 56 tests. M5 through M7 manual acceptance remains with the user.
 
 Checking the walkthrough against the engine caught an omitted 60-tick remote penalty in the draft. A regression now verifies 254 standard ticks versus 195 with prefetch for that placement and schedule. Final npm run verify passed both TypeScript targets, ESLint, Prettier, 371 tests in 22 files and the Vite production build. The workspace denied .git/index.lock writes, so the commit requires a local bundle transfer.
+
+## M8 · Implementation plan
+
+1. Keep lesson inputs and teaching prompts separate from grading. Use cold M5 comparisons and M6/M7 routes for evidence.
+2. Build an independent learning panel with editable architectures and demands, prediction, feedback and retry. Preserve the playground.
+3. Share versioned experiment inputs through a bounded fragment. Validate restored data before use and require an explicit run.
+4. Test presets, trace-derived feedback, changed answers, link round trips, malformed data and rendered controls. Document authoring, run verification and stop before M9.
+
+### 2026-12-13 · M8 implementation
+
+Added seven guided experiments, editable comparison inputs, prediction feedback, bounded replay and versioned links. Extracted NUMA preparation for non-executing validation. No timing changes or dependencies. Reviewed hand traces including the MSI owner's 90-tick write-back before the remote refill. The 35 focused cases cover preset replay, altered outcomes, malformed links, full-width addresses, rendered feedback and the replay limit. The complete workload determines the answer. Fragments are limited to 16,384 encoded characters. Manual acceptance remains with the user.
+
+Final npm run verify passed both TypeScript targets, ESLint, Prettier, 406 tests across 23 files and the Vite production build. The local workspace denied creation of .git/index.lock. The commit therefore uses a separate local checkout and bundle transfer. No browser verification or deployment.

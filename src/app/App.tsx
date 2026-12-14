@@ -5,6 +5,7 @@ import { Architecture } from "./Architecture.tsx";
 import { presets } from "./architecture.ts";
 import { Playground, type OperationInput } from "./controller";
 import { Workloads } from "./Workloads";
+import { Learn } from "./Learn";
 import { Timeline } from "./Timeline";
 import { Cache } from "./Cache";
 import { Address, Metrics } from "./Inspectors";
@@ -210,6 +211,7 @@ export function Workspace({ lab }: { lab: Playground }) {
               </div>
             )}
           </section>
+          <Learn config={config} />
           <Workloads
             config={config}
             inspect={(next, operations) => {

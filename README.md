@@ -2,7 +2,11 @@
 
 An educational computer memory simulator in development. The aim is to let learners follow a request through a configurable memory hierarchy and compare architectural choices using reproducible traces.
 
-**M7 · Advanced memory behavior.** Run the playground with the commands below or use the same headless engine from TypeScript.
+**M8 · Educational experiences.** Run the playground with the commands below or use the same headless engine from TypeScript.
+
+## Try a guided experiment
+
+Open **Guided experiments**, select a lesson and predict which side will use fewer ticks or incur fewer events. Check the prediction, then use the slider to see where the runs differ. Change a trace or configuration and try again. Copy experiment link shares the inputs for a fresh attempt. See [the seven lessons and sharing guide](docs/LESSONS.md).
 
 ## Try a cache hit
 

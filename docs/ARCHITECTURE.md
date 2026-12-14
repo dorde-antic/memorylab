@@ -61,3 +61,9 @@ The topology mode selects standard, msi or next-line. Standard retains M6 valida
 coherence.ts tracks private residency, permissions and demand byte footprints by line base and core. It dispatches each fragment through the existing hierarchy, checks private lookup and eviction consistency and consumes only demand-level evictions. cache.ts owns the authoritative bytes. Its snoop removes invalidated ways from replacement order or cleans downgraded copies without touching replacement recency. A full dirty payload enters the owner's shared suffix with write-back traffic, preserving the existing propagation rules.
 
 A next-line fetch uses the same service path after the demand. Reports label extra lookups and transfers with their cause. The UI only selects a mode and renders the returned counts, transitions and costs.
+
+## M8 · Guided experiments
+
+lessons.ts holds lesson content and paired input presets. learning.ts coordinates the public engine APIs, derives explanations and grades exact counts. Learn.tsx owns a separate draft, prediction and feedback. Configurations can be copied from the playground or edited through Architecture. No lesson command mutates the live controller. Editing inputs clears the answer and share link.
+
+prepareNuma exposes the validation and workload preparation used by runNuma without constructing cache state or executing demands. The fragment decoder uses it for routed links and prepareWorkload for ordinary comparisons. See [ADR 0010](decisions/0010-guided-experiments.md) and [lesson authoring](LESSONS.md).

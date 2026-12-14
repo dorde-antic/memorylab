@@ -62,3 +62,13 @@ Run `npm test -- coherence numa`. Tests exercise ownership, illegal combinations
 2. Change the second write address to 0. Expect one invalidation, zero false sharing and 0x22. Set private levels to 2. Expect a diagnostic instead of a report.
 3. Choose Next-line prefetch with zero private levels and two reads at addresses 0 and 64 (size 1). Expect one prefetch at 0x40, 97 prefetch ticks included in 195 total ticks and a second-demand hit. With C0, C2 and first-touch, Standard takes 254 ticks. The second read misses and pays 60 extra remote ticks for the page first touched by C0.
 4. Check Previous, Next, keyboard navigation, narrow layouts and Restore example. Verify that changing settings clears previous results.
+
+## M8 · Lesson acceptance
+
+Run `npm test -- learning` for preset replay, independent costs, prediction changes, evidence, rendering and link validation. Run `npm run verify` for regression coverage.
+
+1. Open Guided experiments. With the default two reads predict A and check. Expect 98 versus 160 ticks. Move the slider to operation 2 and expect an L1 hit taking one tick. Remove the second read and predict B. Expect 97 versus 80.
+2. Reset the lesson and load RAM only in A. Predict Tie. Verify that neither the existing workspace history nor the live architecture changed.
+3. In Different bytes, same line predict B. Check the invalidation evidence on operation 2. Change the second address to 0 and expect Tie for false sharing.
+4. Copy an edited experiment link and open it in a new tab. Verify the trace and both architectures, then check a new prediction. Open `#learn=%ZZ` and expect an error without replacing current lesson inputs.
+5. Check keyboard navigation, the copy fallback, responsive columns, editor cancellation and the next lesson control.
