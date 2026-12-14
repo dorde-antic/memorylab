@@ -11,6 +11,10 @@ export function replacementOrder(policy: CacheConfig["replacement"]) {
   return {
     hit: policy === "lru" ? newest : () => {},
     fill: newest,
+    remove(way: number) {
+      const index = ways.indexOf(way);
+      if (index >= 0) ways.splice(index, 1);
+    },
     victim() {
       const first = ways[0];
       if (first === undefined) throw Error("Cannot evict from an empty set");

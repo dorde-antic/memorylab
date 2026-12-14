@@ -2,7 +2,7 @@
 
 An educational computer memory simulator in development. The aim is to let learners follow a request through a configurable memory hierarchy and compare architectural choices using reproducible traces.
 
-**M6 · Multi-core and NUMA.** Run the playground with the commands below or use the same headless engine from TypeScript.
+**M7 · Advanced memory behavior.** Run the playground with the commands below or use the same headless engine from TypeScript.
 
 ## Try a cache hit
 
@@ -32,6 +32,20 @@ See the [workload model](docs/SIMULATION_MODEL.md#m5--reproducible-workloads) fo
 In Workloads and performance, choose two repeated one-byte reads starting at 0. Open **Multi-core and NUMA · Architecture A** and select **Run NUMA**. With the classic hierarchy and example topology the shared L1 serves the second core in one tick. Set private levels to 3 and rerun. The second core now fetches the page from node 0, raising the total from 98 to 254 ticks. Pin affinity to C0 to recover the warm hit.
 
 See [routing and placement](docs/SIMULATION_MODEL.md#m6--scheduling-placement-and-timing) for the cost matrix and private-write restrictions.
+
+## Observe false sharing
+
+Select Custom trace and enter these operations.
+
+```text
+write 0 1 17
+write 1 1 34
+read 0 2
+```
+
+Open Multi-core and NUMA. With the classic preset, choose MSI coherence, one private level and affinity C0, C2. Run NUMA and step through the requests. C2 writes a different byte on the same line, invalidating C0’s copy. The final little-endian read returns 0x2211. Change the second address to 0 to see overlapping writes instead.
+
+To explore blocking prefetch, choose Next-line prefetch with zero private levels. Compare reads at 0 and 64 against Standard. See the [transition table and cost rules](docs/SIMULATION_MODEL.md#m7--memory-behavior).
 
 ## Run a trace
 

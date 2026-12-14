@@ -2,6 +2,7 @@ import type { Result } from "./contracts.ts";
 import { record, reject, unexpected } from "./diagnostics.ts";
 
 export interface NumaTopology {
+  mode?: "standard" | "msi" | "next-line";
   processors: { id: string; node: number; cores: string[] }[];
   costs: number[][];
   affinity: string[];
@@ -54,8 +55,17 @@ export function checkTopology(
     "privateLevels",
     "pageSize",
     "placement",
+    "mode",
   ]);
   if (extra) return extra;
+  const mode = Object.hasOwn(input, "mode") ? input.mode : "standard";
+  if (mode !== "standard" && mode !== "msi" && mode !== "next-line")
+    return reject(
+      "unsupported",
+      "mode",
+      "Choose standard, msi or next-line",
+      mode,
+    );
   const { processors, costs, affinity, privateLevels, pageSize, placement } =
     input;
   if (!Array.isArray(costs) || !costs.length)
@@ -179,6 +189,7 @@ export function checkTopology(
   return {
     ok: true,
     value: {
+      mode,
       processors: chips,
       costs: matrix,
       affinity: [...affinity],

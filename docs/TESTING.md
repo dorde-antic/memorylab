@@ -53,3 +53,12 @@ Run `npm test -- numa` for topology, routing, cross-page reads and writes, share
 3. Restore the example, choose fixed placement 1 and expect 138 ticks and one remote request. Enter an unknown core and check the affinity error.
 4. With the default alternating cores, set one private level and use custom lines `write 0 1 77` and `read 0 1`. Expect a diagnostic on operation 2. Choose zero private levels and inspect the second value, 0x4D.
 5. Check keyboard operation, narrow layout, empty results and clearing stale reports on edits.
+
+## M7 · Advanced behavior acceptance
+
+Run `npm test -- coherence numa`. Tests exercise ownership, illegal combinations, eviction consistency, byte sharing, both byte orders, split accesses, prefetch boundaries and service costs. For user acceptance, use the M4 launch command and a fresh classic configuration.
+
+1. Open Workloads and performance, select Custom trace and enter three lines from the README example. Under Multi-core and NUMA choose MSI coherence, private levels 1 and affinity C0, C2. Run NUMA. Expect one invalidation and one false sharing event. Next shows C0 moving M → I, then C2 moving I → M. The third result is 0x2211.
+2. Change the second write address to 0. Expect one invalidation, zero false sharing and 0x22. Set private levels to 2. Expect a diagnostic instead of a report.
+3. Choose Next-line prefetch with zero private levels and two reads at addresses 0 and 64 (size 1). Expect one prefetch at 0x40, 97 prefetch ticks included in 195 total ticks and a second-demand hit. With C0, C2 and first-touch, Standard takes 254 ticks. The second read misses and pays 60 extra remote ticks for the page first touched by C0.
+4. Check Previous, Next, keyboard navigation, narrow layouts and Restore example. Verify that changing settings clears previous results.

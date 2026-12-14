@@ -12,7 +12,7 @@ import { replacementOrder } from "./replacement.ts";
 import { pack, unpack } from "./bytes.ts";
 
 type CacheSet = {
-  lines: ResidentLine[];
+  lines: (ResidentLine | undefined)[];
   order: ReturnType<typeof replacementOrder>;
 };
 const cold = () => ({
@@ -48,8 +48,13 @@ export function cacheStage(
     emit: Emit,
     incoming: bigint | undefined,
   ): Service<ResidentLine> {
+    const free = group.lines.indexOf(undefined);
     const way =
-      group.lines.length < ways ? group.lines.length : group.order.victim();
+      free >= 0
+        ? free
+        : group.lines.length < ways
+          ? group.lines.length
+          : group.order.victim();
     const old = group.lines[way];
     if (old) {
       counts.evictions++;
@@ -123,7 +128,7 @@ export function cacheStage(
     const size = Math.min(remaining, lineSize - offset);
     const fragment = { address, set, tag, offset, size };
     let group = sets.get(set);
-    let line = group?.lines.find((candidate) => candidate.tag === tag);
+    let line = group?.lines.find((candidate) => candidate?.tag === tag);
     emit({
       ...fragment,
       kind: "lookup",
@@ -148,6 +153,30 @@ export function cacheStage(
   }
 
   return {
+    // A snoop never touches replacement recency or demand counters.
+    snoop(address: bigint, invalidate: boolean) {
+      const { set, tag, base } = decodeAddress(address, config);
+      const group = sets.get(set);
+      const line = group?.lines.find((candidate) => candidate?.tag === tag);
+      if (!group || !line)
+        throw Error("MSI directory references an absent line");
+      const write: Operation | undefined = line.dirty
+        ? {
+            kind: "write",
+            address: base,
+            size: lineSize,
+            value: pack(line.bytes, byteOrder),
+          }
+        : undefined;
+      line.dirty = false;
+      if (write) counts.writeBacks++;
+      if (invalidate) {
+        group.lines[line.way] = undefined;
+        group.order.remove(line.way);
+        if (!group.lines.some(Boolean)) sets.delete(set);
+      }
+      return write;
+    },
     *service(
       operation: Operation,
       traffic: Traffic,
@@ -207,7 +236,9 @@ export function cacheStage(
         ...counts,
         lookups: counts.hits + counts.misses,
         lines: groups.flatMap(([, group]) =>
-          group.lines.map((line) => ({ ...line, bytes: [...line.bytes] })),
+          group.lines
+            .filter((line) => line !== undefined)
+            .map((line) => ({ ...line, bytes: [...line.bytes] })),
         ),
         replacementOrder: groups.map(([set, group]) => ({
           set,

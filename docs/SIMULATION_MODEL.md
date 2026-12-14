@@ -160,3 +160,32 @@ Page size is a positive safe integer multiple of the cache line size, or any pos
 Private levels range from zero through the full cache depth. The remaining suffix is shared by all cores. Reads can share private lines. If two cores touch any part of the same line and either writes, a private hierarchy rejects the whole batch before dispatch. Pin the trace or choose zero private levels for serialized shared writes. Coherence, contention, concurrency and prefetching are excluded.
 
 The report counts local and remote RAM fragments, including fills, forwarded writes and dirty victims. A cached hit without a transfer counts neither. Uncached spans crossing pages pay one service per page fragment. Total ticks equal lookup costs plus memoryTicks. Demand records include the scheduled processor, core, source node, value, latency, cache lookups and RAM transfers in their respective service orders.
+
+## M7 · Memory behavior
+
+The optional topology field `mode` defaults to `standard` (M6). Select exactly one mode. Unknown modes, MESI, contention and combined mechanisms are unsupported. Each run starts empty. No mode simulates concurrent transactions or claims cycle accuracy.
+
+### MSI
+
+Choose `msi` with exactly one private write-back, write-allocate cache per core. The optional remaining levels are shared. M means the only valid private copy is modified, S a clean shared copy (possibly the only reader), I no copy. M excludes all other private copies. A dirty shared level can still hold newer data than RAM.
+
+| Actor and request            | Before | After     | Ordered work                                          |
+| ---------------------------- | ------ | --------- | ----------------------------------------------------- |
+| Reader                       | I      | S         | Downgrade a modified peer first, then fetch           |
+| Reader                       | S or M | unchanged | Local hit                                             |
+| Writer                       | I      | M         | Invalidate peers, fetch the current line, apply bytes |
+| Writer                       | S      | M         | Invalidate peers, then update the resident copy       |
+| Writer                       | M      | M         | Local update                                          |
+| Peer on another core's read  | M      | S         | Supply the full dirty line to the shared path         |
+| Peer on another core's write | S or M | I         | Supply dirty data if modified, then release the way   |
+| Capacity victim              | S or M | I         | Ordinary eviction, including write-back if modified   |
+
+For each validated demand, process fragments in increasing address order. Process peers in directory insertion order before the requester. Downgrades and invalidations cost zero control ticks. A dirty intervention pays the owner's lower-level lookup and RAM costs, using the owner's node as source. The requester then pays its own service cost. A direct-to-RAM intervention therefore pays both a write and a later read. There is no direct peer forwarding, exclusive clean state, final flush or network delay beyond configured RAM costs.
+
+Each resident private copy tracks byte offsets its core actually read or wrote since fill. An invalidation counts as false sharing if the triggering write touches none of those offsets. Otherwise it counts as overlap. Counts are per invalidated copy, not per demand. Downgrades retain the footprint. Invalidation and eviction discard it. This indicator cannot infer source-level variables or program intent.
+
+### Blocking next-line prefetch
+
+Choose `next-line` with at least one cache and zero private levels. If the last first-level fragment of a demand read missed, issue a single full-line read immediately after that demand for the following mapped line. Skip writes, hits and the end of RAM. A prefetch can hit, change replacement order, establish a first-touch home or evict dirty data. It never triggers another prefetch or consumes an affinity slot.
+
+The extra read completes before the next demand. Its latency is included once in the triggering operation and the total. Prefetch ticks are a subtotal. Terminal counts include all extra transfers. There is no assumed overlap or guarantee of faster execution.

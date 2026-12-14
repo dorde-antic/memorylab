@@ -5,6 +5,7 @@ import type {
   Operation,
   Result,
 } from "./contracts.ts";
+import { directory, type Transition } from "./coherence.ts";
 import { cacheStage } from "./cache.ts";
 import { createHierarchy } from "./hierarchy.ts";
 import { createMemory } from "./memory.ts";
@@ -13,7 +14,10 @@ import { reject } from "./diagnostics.ts";
 import { checkTopology, type NumaTopology } from "./numa-topology.ts";
 import { prepareWorkload, type WorkloadSpec } from "./workload.ts";
 
+type Extra = "intervention" | "prefetch";
 interface Transfer {
+  source: number;
+  extra?: Extra;
   address: bigint;
   size: number;
   kind: Operation["kind"];
@@ -28,7 +32,9 @@ interface Demand {
   operation: Operation;
   value: bigint;
   latency: bigint;
-  lookups: { level: string; shared: boolean; hit: boolean }[];
+  transitions: Transition[];
+  prefetch?: { address: bigint; latency: bigint };
+  lookups: { extra?: Extra; level: string; shared: boolean; hit: boolean }[];
   transfers: Transfer[];
 }
 export interface NumaReport {
@@ -40,6 +46,10 @@ export interface NumaReport {
   remote: number;
   totalLatency: bigint;
   memoryTicks: bigint;
+  invalidations: number;
+  falseSharing: number;
+  prefetches: number;
+  prefetchTicks: bigint;
 }
 
 function schedule(t: NumaTopology, i: number) {
@@ -91,9 +101,40 @@ export function runNuma(
   const topology = checkTopology(settings, chain.length, line);
   if (!topology.ok) return topology;
   const t = topology.value;
+  const first = chain[0];
+  if (t.mode === "msi") {
+    if (!first || t.privateLevels !== 1)
+      return reject(
+        "unsupported",
+        "privateLevels",
+        "MSI requires exactly one private cache level",
+        t.privateLevels,
+      );
+    if (first.writePolicy !== "write-back")
+      return reject(
+        "unsupported",
+        "writePolicy",
+        "MSI requires write-back on the private level",
+        first.writePolicy,
+      );
+    if (first.allocation !== "write-allocate")
+      return reject(
+        "unsupported",
+        "allocation",
+        "MSI requires write-allocate on the private level",
+        first.allocation,
+      );
+  }
+  if (t.mode === "next-line" && (!first || t.privateLevels !== 0))
+    return reject(
+      "unsupported",
+      "privateLevels",
+      "Next-line requires a cache and zero private levels",
+      t.privateLevels,
+    );
   const batch = prepareWorkload(spec, config);
   if (!batch.ok) return batch;
-  const error = checkSharing(batch.value, t, BigInt(line));
+  const error = t.mode !== "msi" && checkSharing(batch.value, t, BigInt(line));
   if (error) return error;
 
   const report: NumaReport = {
@@ -105,6 +146,10 @@ export function runNuma(
     remote: 0,
     totalLatency: 0n,
     memoryTicks: 0n,
+    invalidations: 0,
+    falseSharing: 0,
+    prefetches: 0,
+    prefetchTicks: 0n,
   };
   const memory = createMemory(config);
   const pageSize = BigInt(t.pageSize);
@@ -118,6 +163,11 @@ export function runNuma(
       .map((level) => [level.id, cacheStage(level, config.byteOrder)]),
   );
   const ports = new Map<string, MemoryComponent>();
+  const privateStages = new Map<string, ReturnType<typeof cacheStage>>();
+  const interventions = new Map<string, MemoryComponent>();
+  const coherent =
+    t.mode === "msi" ? directory(line, config.byteOrder) : undefined;
+  let extra: Extra | undefined;
   let transfers: Transfer[] = [];
   function port(core: string, source: number) {
     const existing = ports.get(core);
@@ -144,6 +194,8 @@ export function runNuma(
           const ticks = base + BigInt(t.costs[source]![destination]!);
           const local = source === destination;
           transfers.push({
+            source,
+            ...(extra ? { extra } : {}),
             address,
             size: Number(next - address),
             kind: op.kind,
@@ -160,12 +212,30 @@ export function runNuma(
         return { value, latency };
       },
     };
+    if (coherent) {
+      privateStages.set(core, cacheStage(chain[0]!, config.byteOrder));
+      interventions.set(
+        core,
+        chain.length === 1
+          ? ram
+          : createHierarchy(
+              chain.slice(1),
+              config.byteOrder,
+              ram,
+              (l) => shared.get(l.id)!,
+              "write-back",
+            ),
+      );
+    }
     const path = chain.length
       ? createHierarchy(
           chain,
           config.byteOrder,
           ram,
-          (level, order) => shared.get(level.id) ?? cacheStage(level, order),
+          (level, order) =>
+            shared.get(level.id) ??
+            privateStages.get(core) ??
+            cacheStage(level, order),
         )
       : ram;
     ports.set(core, path);
@@ -175,15 +245,61 @@ export function runNuma(
     const core = schedule(t, i);
     const { id: processor, node: source } = processors.get(core)!;
     transfers = [];
-    const { actions, value, latency } = port(core, source).access(operation);
+    const path = port(core, source);
+    let latency = 0n;
     const lookups: Demand["lookups"] = [];
-    for (const a of actions ?? [])
-      if (a.kind === "lookup" && a.level !== undefined)
-        lookups.push({
-          level: a.level,
-          shared: shared.has(a.level),
-          hit: a.hit,
-        });
+    function service(
+      target: MemoryComponent,
+      request: Operation,
+      phase?: Extra,
+    ) {
+      extra = phase;
+      const response = target.access(request);
+      latency += response.latency;
+      for (const a of response.actions ?? []) {
+        if (a.kind === "lookup" && a.level !== undefined)
+          lookups.push({
+            level: a.level,
+            shared: shared.has(a.level),
+            hit: a.hit,
+            ...(phase ? { extra: phase } : {}),
+          });
+      }
+      return response;
+    }
+    const { value, transitions } = coherent
+      ? coherent(
+          core,
+          operation,
+          (part) => service(path, part),
+          (peer, base, invalidate) => {
+            const write = privateStages.get(peer)!.snoop(base, invalidate);
+            if (write) service(interventions.get(peer)!, write, "intervention");
+          },
+        )
+      : { value: service(path, operation).value, transitions: [] };
+    for (const event of transitions) {
+      if (event.cause === "invalidate") report.invalidations++;
+      if (event.sharing === "false") report.falseSharing++;
+    }
+    let prefetch: Demand["prefetch"];
+    if (t.mode === "next-line" && operation.kind === "read") {
+      const last = lookups.filter((l) => l.level === first!.id).at(-1);
+      const width = BigInt(line);
+      const address =
+        ((operation.address + BigInt(operation.size) - 1n) / width + 1n) *
+        width;
+      if (last && !last.hit && address < config.capacity) {
+        const result = service(
+          path,
+          { kind: "read", address, size: line },
+          "prefetch",
+        );
+        prefetch = { address, latency: result.latency };
+        report.prefetches++;
+        report.prefetchTicks += result.latency;
+      }
+    }
     report.demands.push({
       core,
       processor,
@@ -193,6 +309,8 @@ export function runNuma(
       latency,
       lookups,
       transfers,
+      transitions,
+      ...(prefetch ? { prefetch } : {}),
     });
     report.totalLatency += latency;
   }

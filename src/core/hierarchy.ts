@@ -25,6 +25,7 @@ export function createHierarchy(
     level: CacheLevel,
     order: Config["byteOrder"],
   ) => ReturnType<typeof cacheStage> = cacheStage,
+  initialTraffic: "demand" | "write-back" = "demand",
 ): MemoryComponent {
   const levels = config.map((level) => ({
     stage: makeStage(level, order),
@@ -49,7 +50,7 @@ export function createHierarchy(
     }
     // A suspended parent resumes only after its child has committed.
     // Iterating here keeps the host call stack independent of chain depth.
-    const stack = [frame(0, operation, "demand")];
+    const stack = [frame(0, operation, initialTraffic)];
     let value = 0n;
     while (stack.length) {
       const index = stack.length - 1;

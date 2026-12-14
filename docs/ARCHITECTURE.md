@@ -53,3 +53,11 @@ Workloads.tsx owns experimental drafts separately from the playground. It reuses
 The public runNuma(spec, config, settings) entry validates a cold experiment. exampleNuma() returns editable example data. numa-topology.ts checks the directed matrix, processor membership and scheduling inputs. numa.ts checks line ownership across all demands before constructing mutable cache state. The M3 hierarchy accepts a stage factory so private paths and the shared suffix use the original cache and transfer algorithms. Each active core has a source-aware RAM adapter around one sparse memory store. Page homes and paths are local to the run.
 
 Workloads.tsx supplies the same pattern and architecture A to Numa.tsx. The latter parses editor text, invokes the core and displays a single selected demand with its engine-provided lookups and transfers. NUMA and ordinary A/B reports are separate. Changing the pattern or architecture invalidates old results. See [ADR 0008](decisions/0008-numa.md).
+
+## M7 · Optional memory behavior
+
+The topology mode selects standard, msi or next-line. Standard retains M6 validation and routing. The NUMA controller validates combinations before construction and owns all run-local collaborators. See [ADR 0009](decisions/0009-advanced.md).
+
+coherence.ts tracks private residency, permissions and demand byte footprints by line base and core. It dispatches each fragment through the existing hierarchy, checks private lookup and eviction consistency and consumes only demand-level evictions. cache.ts owns the authoritative bytes. Its snoop removes invalidated ways from replacement order or cleans downgraded copies without touching replacement recency. A full dirty payload enters the owner's shared suffix with write-back traffic, preserving the existing propagation rules.
+
+A next-line fetch uses the same service path after the demand. Reports label extra lookups and transfers with their cause. The UI only selects a mode and renders the returned counts, transitions and costs.

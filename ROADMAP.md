@@ -1,6 +1,6 @@
 # MemoryLab roadmap
 
-This file is the source of truth for milestone status. Authorized through M6. Completion requires the checks in [AGENTS.md](AGENTS.md) as well as the acceptance criteria below. Each milestone depends on the completed work of its predecessors. The scope follows the initial project brief.
+This file is the source of truth for milestone status. Authorized through M7. Completion requires the checks in [AGENTS.md](AGENTS.md) as well as the acceptance criteria below. Each milestone depends on the completed work of its predecessors. The scope follows the initial project brief.
 
 ## M0 — Engineering Foundation
 
@@ -88,7 +88,7 @@ This file is the source of truth for milestone status. Authorized through M6. Co
 
 ## M7 — Advanced Memory Behavior
 
-- **Status** Planned
+- **Status** Implemented · pending user acceptance
 - **Objective** Add advanced behavior only where a precise model can be verified.
 - **Scope** Evaluate MESI or another protocol, invalidations, false sharing, contention and prefetching. Select supported models before implementation.
 - **Dependencies** M6 topology and an approved model decision.

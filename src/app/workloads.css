@@ -122,3 +122,11 @@
   accent-color: var(--accent);
   padding: 0;
 }
+.transitions {
+  padding-left: 1.6rem;
+  font: 13px/1.7 var(--mono);
+  color: var(--muted);
+}
+.transitions b {
+  color: var(--ink);
+}

@@ -97,3 +97,16 @@ npm run verify passed both type checks, ESLint, Prettier, 314 tests across 19 fi
 Added configurable topology, cyclic scheduling, private and shared cache paths, fixed, interleaved and first-touch placement, directed RAM costs and per-operation reports. The workload panel uses architecture A without changing the existing playground. Reviewed dirty eviction addressing, split spans and exact page indices. The implementation uses one backing store with page routing instead of duplicate stores. No new dependencies. Private cross-core writes are conservatively rejected. No coherence, contention or parallel execution. M5 and M6 manual acceptance remain with the user.
 
 Automated verification passed both TypeScript targets, ESLint, Prettier, 347 tests across 21 files and the Vite production build. The 33 NUMA cases include the classic 98, 102, 254 and 138 tick examples. The workspace rejected creation of .git/index.lock, so the local commit requires a separate checkout and bundle transfer.
+
+## M7 · Implementation plan
+
+1. Apply ADR 0009 to the existing NUMA runner with explicit opt-in modes and validated combinations.
+2. Reuse resident bytes, replacement queues and hierarchy service for MSI transfers and blocking next-line reads. Preserve M6 defaults.
+3. Expose transitions, invalidations, sharing evidence and extra traffic in the route inspector. Test ownership, eviction, byte values, ordering and costs.
+4. Update guides and milestone status, run full verification and stop before M8.
+
+### 2026-12-13 · M7 implementation
+
+Selected MSI and a separate blocking next-line mode. An exclusive clean state and overlapping contention would require additional protocol and scheduling decisions. Verified private ownership, split operations, invalidation of disjoint and overlapping byte ranges, dirty interventions, replacement order and prefetch pollution. The route inspector uses engine records. No new dependencies. A separate Node Buffer comparison covered 17,280 operations across 96 configurations with matching values and latency sums. The focused NUMA and coherence suites passed 56 tests. M5 through M7 manual acceptance remains with the user.
+
+Checking the walkthrough against the engine caught an omitted 60-tick remote penalty in the draft. A regression now verifies 254 standard ticks versus 195 with prefetch for that placement and schedule. Final npm run verify passed both TypeScript targets, ESLint, Prettier, 371 tests in 22 files and the Vite production build. The workspace denied .git/index.lock writes, so the commit requires a local bundle transfer.
