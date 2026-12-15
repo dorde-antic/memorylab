@@ -1,7 +1,7 @@
 import js from "@eslint/js";
 import ts from "typescript-eslint";
 export default [
-  { ignores: ["dist/**", "coverage/**"] },
+  { ignores: ["dist/**", "dist-labs/**", "coverage/**"] },
   js.configs.recommended,
   ...ts.configs.recommended,
   {

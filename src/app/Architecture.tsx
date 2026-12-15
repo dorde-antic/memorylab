@@ -7,6 +7,8 @@ import {
   toDraft,
   type Draft,
 } from "./architecture.ts";
+import { downloadJson } from "./download";
+import { exportArchitecture, readArchitecture } from "./config-file";
 import "./architecture.css";
 
 interface Props {
@@ -20,6 +22,9 @@ export function Architecture({ config, onApply, onClose, comparison }: Props) {
   const [draft, setDraft] = useState(() => toDraft(config));
   const [index, setIndex] = useState(0);
   const [error, setError] = useState<Diagnostic>();
+  const [loading, setLoading] = useState(false);
+  const [fileError, setFileError] = useState("");
+  const [notice, setNotice] = useState("");
   const form = useRef<HTMLFormElement>(null);
   const level = draft.levels[index];
   const count = draft.levels.length;
@@ -31,10 +36,16 @@ export function Architecture({ config, onApply, onClose, comparison }: Props) {
     const root = form.current;
     const item = root?.elements.namedItem(field ?? "");
     if (item instanceof HTMLElement) item.focus();
-    else root?.querySelector<HTMLElement>('[role="alert"]')?.focus();
+    else root?.querySelector<HTMLElement>("#arch-error")?.focus();
   }, [error, field]);
 
+  useEffect(() => {
+    if (fileError || notice)
+      form.current?.querySelector<HTMLElement>("[data-file-message]")?.focus();
+  }, [fileError, notice]);
   function update(patch: Partial<Draft>) {
+    setNotice("");
+    setFileError("");
     setDraft({ ...draft, ...patch });
     setError(undefined);
   }
@@ -45,15 +56,54 @@ export function Architecture({ config, onApply, onClose, comparison }: Props) {
       ),
     });
   }
+  async function load(file: File) {
+    setFileError("");
+    setNotice("");
+    setLoading(true);
+    try {
+      const config = await readArchitecture(file);
+      update(toDraft(config));
+      setIndex(0);
+      setNotice(
+        "Architecture loaded into the editor. Review it before " +
+          (comparison ? "saving." : "applying."),
+      );
+    } catch (e) {
+      setFileError((e as Error).message + " Draft unchanged.");
+    } finally {
+      setLoading(false);
+    }
+  }
+  function saveFile() {
+    setFileError("");
+    setNotice("");
+    const checked = checkDraft(draft);
+    if (!checked.ok) {
+      showError(checked.diagnostic);
+      return;
+    }
+    try {
+      downloadJson(
+        "memorylab-architecture.json",
+        exportArchitecture(checked.value),
+      );
+    } catch (e) {
+      setFileError((e as Error).message);
+    }
+  }
   function apply() {
+    if (loading) return;
     const checked = checkDraft(draft);
     const diagnostic = checked.ok ? onApply(checked.value) : checked.diagnostic;
     if (!diagnostic) {
       onClose();
       return;
     }
+    showError(diagnostic);
+  }
+  function showError(diagnostic: Diagnostic) {
     const match = /^hierarchy\[(\d+)\]/.exec(diagnostic.field);
-    if (match) setIndex(Number(match[1]));
+    if (match && Number(match[1]) < count) setIndex(Number(match[1]));
     setError(diagnostic);
   }
   function attrs(name: string) {
@@ -109,6 +159,8 @@ export function Architecture({ config, onApply, onClose, comparison }: Props) {
   return (
     <form
       className="arch"
+      aria-busy={loading}
+      inert={loading}
       ref={form}
       onSubmit={(e) => {
         e.preventDefault();
@@ -135,6 +187,33 @@ export function Architecture({ config, onApply, onClose, comparison }: Props) {
           ))}
         </select>
       </label>
+      <div className="arch-files">
+        <label>
+          Import architecture · JSON up to 1 MiB
+          <input
+            type="file"
+            accept=".json,application/json"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) void load(file);
+            }}
+          />
+        </label>
+        <button type="button" className="secondary" onClick={saveFile}>
+          Export architecture
+        </button>
+      </div>
+      {fileError && (
+        <p role="alert" data-file-message tabIndex={-1}>
+          {fileError}
+        </p>
+      )}
+      {notice && (
+        <p role="status" data-file-message tabIndex={-1}>
+          {notice}
+        </p>
+      )}
       <fieldset>
         <legend>Main memory</legend>
         <div className="arch-grid">

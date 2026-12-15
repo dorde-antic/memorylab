@@ -72,3 +72,15 @@ Run `npm test -- learning` for preset replay, independent costs, prediction chan
 3. In Different bytes, same line predict B. Check the invalidation evidence on operation 2. Change the second address to 0 and expect Tie for false sharing.
 4. Copy an edited experiment link and open it in a new tab. Verify the trace and both architectures, then check a new prediction. Open `#learn=%ZZ` and expect an error without replacing current lesson inputs.
 5. Check keyboard navigation, the copy fallback, responsive columns, editor cancellation and the next lesson control.
+
+## M9 · Release verification
+
+Run `npm test -- config-file release.test bytes.test` for JSON, headless accessibility, CSS rules and exact transfers. Run `npm run verify` for all suites and both local HTTP previews. Run `npm run profile` and compare against [the release measurements](RELEASE.md). The source checks cover wrapping rules and keyboard markup only.
+
+Manual checks for the user on each preview target:
+
+1. At desktop width and 320–375 CSS pixels, press Tab and use Skip to main content. Navigate the playground and roadmap, including long status labels. Check visible focus, readable values and no page-wide horizontal scroll at 200% zoom.
+2. Execute the default read twice. Expect 97 then 1 tick. Configure, export architecture, change a setting and reimport. Review the loaded draft. Cancel or press Escape. Expect focus back on Configure and the same two operations.
+3. Import a comparison report or malformed JSON. Expect an actionable error and unchanged draft. Load a valid file, apply it and expect an empty timeline and reproducible first access.
+4. Trigger an invalid one-byte write of 256. Expect focus on the value, a range explanation and unchanged totals. Correct it and execute. Check keyboard navigation through dialogs and the cache inspector.
+5. Check a lesson link and downloaded architecture under both base paths. Run the earlier M5–M8 manual cases. Record any assistive technology or mobile issues before release.

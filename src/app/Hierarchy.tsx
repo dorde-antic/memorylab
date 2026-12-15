@@ -63,7 +63,11 @@ export function Hierarchy({
                 : "Requests go directly to RAM"}
           </small>
         </div>
-        <button className="secondary" onClick={configure}>
+        <button
+          className="secondary"
+          aria-haspopup="dialog"
+          onClick={configure}
+        >
           <Icon name="settings" />
           Configure
         </button>

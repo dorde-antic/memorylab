@@ -10,6 +10,7 @@ import {
   type RunSummary,
   type WorkloadSpec,
 } from "../core";
+import { downloadJson } from "./download";
 import { Numa } from "./Numa";
 import { Architecture } from "./Architecture.tsx";
 import { ramPreset } from "./architecture.ts";
@@ -22,17 +23,6 @@ type Props = {
   inspect: (config: Config, operations: Operation[]) => Diagnostic | undefined;
 };
 const sides = ["a", "b"] as const;
-
-function download(report: Comparison) {
-  const url = URL.createObjectURL(
-    new Blob([exportComparison(report)], { type: "application/json" }),
-  );
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "memorylab-comparison.json";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 export function RunMetrics({ run }: { run: RunSummary }) {
   return (
@@ -363,7 +353,19 @@ export function Workloads({ config, inspect }: Props) {
                 {inspected &&
                   "Last loaded run " + inspected.toUpperCase() + "."}
               </p>
-              <button className="secondary" onClick={() => download(report)}>
+              <button
+                className="secondary"
+                onClick={() => {
+                  try {
+                    downloadJson(
+                      "memorylab-comparison.json",
+                      exportComparison(report),
+                    );
+                  } catch {
+                    setError("Could not export the comparison. Try again.");
+                  }
+                }}
+              >
                 Export JSON
               </button>
             </>

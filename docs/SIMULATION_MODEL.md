@@ -193,3 +193,7 @@ The extra read completes before the next demand. Its latency is included once in
 ## M8 · Prediction scoring
 
 Both sides start cold with the same ordered custom demands. Grading compares the chosen metric as exact integers across the complete trace. A and B mean the side with fewer ticks, evictions, remote RAM requests or false sharing invalidations. Equal values require Tie. Invalid or empty exercises have no grade. The first 32 operations are available for synchronized inspection. Comparison events come from deterministic cold replay. Routed evidence comes from demand records, including interventions and prefetches. Timing and ownership rules are unchanged.
+
+## M9 · Transfer representation
+
+External operations still accept only the configured byte widths. Internal line payloads larger than eight bytes use two hexadecimal digits per byte and exact bigint conversion. Leading zeroes are restored to the requested width. A zero payload can be unpacked into zeroes directly. When the sparse store is empty and initialByte is zero, reads return zero at the same configured read latency. Neither optimization changes service order, counters or ticks.

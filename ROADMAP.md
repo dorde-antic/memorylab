@@ -1,6 +1,6 @@
 # MemoryLab roadmap
 
-This file is the source of truth for milestone status. Authorized through M8. Completion requires the checks in [AGENTS.md](AGENTS.md) as well as the acceptance criteria below. Each milestone depends on the completed work of its predecessors. The scope follows the initial project brief.
+This file is the source of truth for milestone status. Authorized through M9. Completion requires the checks in [AGENTS.md](AGENTS.md) as well as the acceptance criteria below. Each milestone depends on the completed work of its predecessors. The scope follows the initial project brief.
 
 ## M0 — Engineering Foundation
 
@@ -112,7 +112,7 @@ This file is the source of truth for milestone status. Authorized through M8. Co
 
 ## M9 — Production Readiness
 
-- **Status** Planned
+- **Status** Implemented · pending user acceptance
 - **Objective** Prepare a verifiable release for memorylab.djoleant.com.
 - **Scope** Profiling, justified optimizations, accessibility, responsive layouts, error recovery, configuration import and export, production build and Cloudflare preparation. Adopt workers or versioned persistence only when justified.
 - **Dependencies** M8 and representative workloads.

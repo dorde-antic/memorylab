@@ -131,3 +131,31 @@
     font-size: 16px;
   }
 }
+.arch-files {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+.arch-files input[type="file"] {
+  padding: 7px;
+}
+.arch-files label,
+.arch-grid label,
+.arch-bar label {
+  min-width: 0;
+}
+.arch-bar {
+  overflow-wrap: anywhere;
+}
+.arch [role="status"] {
+  color: var(--ink);
+}
+@media (max-width: 520px) {
+  .arch-files {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .arch-files button {
+    justify-self: start;
+  }
+}

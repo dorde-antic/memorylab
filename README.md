@@ -2,7 +2,13 @@
 
 An educational computer memory simulator in development. The aim is to let learners follow a request through a configurable memory hierarchy and compare architectural choices using reproducible traces.
 
-**M8 · Educational experiences.** Run the playground with the commands below or use the same headless engine from TypeScript.
+**M9 · Release candidate, pending manual acceptance.** Run the playground with the commands below or use the same headless engine from TypeScript.
+
+## Save or restore an architecture
+
+Choose Configure → Export architecture to save the validated editor settings, including unsaved edits. Choose Import architecture to load a MemoryLab JSON file up to 1 MiB. Check the draft, then use Apply & reset to replace the live playground. Cancel preserves your session. Lessons and comparisons use the same controls for their own drafts.
+
+An architecture file contains the RAM settings and any named cache levels. It excludes memory contents, recordings, topology experiments and workloads. A comparison export is a report. A lesson link restores an exercise.
 
 ## Try a guided experiment
 
@@ -72,7 +78,7 @@ npm run dev
 
 Open the URL Vite prints. Run npm test for headless Vitest tests, npm run typecheck for both compilation targets, npm run lint for ESLint, and npm run format:check for Prettier. Use npm run format to apply formatting. Run npm run build to create dist/ and npm run preview to serve that build locally. npm run verify runs the same checks as GitHub Actions.
 
-React and Vite serve a static TypeScript application. The separate core compilation target excludes browser APIs. The app submits commands and displays engine results. No backend or deployment is configured.
+React and Vite serve a static TypeScript application. The separate core compilation target excludes browser APIs. The app submits commands and displays engine results. The release is static. Use the [release checklist](docs/RELEASE.md) for root and Labs builds, verification, compatibility, deployment and rollback. Nothing is deployed by the verification commands.
 
 ## Project guide
 

@@ -17,6 +17,8 @@ export function createMemory(config: Config): MemoryComponent {
         });
         return { value: operation.value, latency: writeLatency };
       }
+      if (bytes.size === 0 && initialByte === 0)
+        return { value: 0n, latency: readLatency };
       const data = Array.from(
         { length: size },
         (_, i) => bytes.get(address + BigInt(i)) ?? initialByte,

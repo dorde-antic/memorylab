@@ -15,7 +15,11 @@
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "verify": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run build"
+    "verify": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run build && npm run smoke && npm run build:labs && npm run smoke -- --labs",
+    "profile": "node --experimental-strip-types examples/profile.ts",
+    "build:labs": "vite build --base=/memorylab/ --outDir dist-labs",
+    "preview:labs": "vite preview --base=/memorylab/ --outDir dist-labs",
+    "smoke": "node --experimental-strip-types examples/smoke.ts"
   },
   "dependencies": {
     "react": "19.3.1",

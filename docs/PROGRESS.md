@@ -123,3 +123,18 @@ Checking the walkthrough against the engine caught an omitted 60-tick remote pen
 Added seven guided experiments, editable comparison inputs, prediction feedback, bounded replay and versioned links. Extracted NUMA preparation for non-executing validation. No timing changes or dependencies. Reviewed hand traces including the MSI owner's 90-tick write-back before the remote refill. The 35 focused cases cover preset replay, altered outcomes, malformed links, full-width addresses, rendered feedback and the replay limit. The complete workload determines the answer. Fragments are limited to 16,384 encoded characters. Manual acceptance remains with the user.
 
 Final npm run verify passed both TypeScript targets, ESLint, Prettier, 406 tests across 23 files and the Vite production build. The local workspace denied creation of .git/index.lock. The commit therefore uses a separate local checkout and bundle transfer. No browser verification or deployment.
+
+## M9 · Implementation plan
+
+1. Measure representative comparison and routed workloads. Optimize verified costs and protect deterministic behavior with reference tests.
+2. Add validated, versioned architecture JSON exchange in the shared editor. Preserve drafts and live state on failure.
+3. Review keyboard navigation, error recovery, responsive CSS and long values using source and headless tests.
+4. Smoke-test built assets and preview HTTP responses for the root and existing Labs mount. Document compatibility, limits, release and rollback. No deployment.
+
+### 2026-12-13 · M9 implementation
+
+Profiled five deterministic cases on Node 22.23.3. Replaced wide per-byte bigint arithmetic and short-circuited untouched zero RAM. All five result fingerprints matched the baseline. The 4 KiB line case improved from 4040.5 to 46.8 ms. Added versioned editor exchange, draft-safe failures, a render recovery screen, keyboard bypass, improved dialog and error focus and wrapping at narrow widths. Initial headless checks caught missing keyboard bypass and nonwrapping roadmap status. Node tests read actual CSS because Vitest stubs stylesheet imports.
+
+The existing shared Worker uses /memorylab/ while the roadmap also calls for root hosting. Both builds now have preview HTTP checks. No sibling files, dependencies, deployments or remote resources changed. Reviewed the previous model constraints, input limits and synchronous execution tradeoffs in ADR 0011 and RELEASE.md. Visual and manual browser acceptance remains with the user.
+
+npm run verify passed twice, including an isolated npm ci --offline installation of 139 packages. Both runs passed both TypeScript targets, ESLint, Prettier, 436 tests across 26 files, two builds and two loopback preview checks. Clean build outputs matched byte-for-byte. Entry gzip totals were 106,357 bytes at root and 106,367 under Labs. A repeat profile confirmed all five original digests. The main workspace blocked .git/index.lock, so the verified commit uses a local bundle transfer. No live deployment or browser inspection.

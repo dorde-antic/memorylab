@@ -20,14 +20,14 @@ it("exposes all ten objectives as native disclosures", () => {
   expect(html).toContain("Engineering Foundation");
   expect(html).toContain("Production Readiness");
 });
-it("distinguishes available visualization from future milestones", () => {
+it("keeps implementation status separate from manual acceptance", () => {
   expect(milestones[5]?.status).toBe("Implemented · pending user acceptance");
   expect(milestones[6]?.status).toBe("Implemented · pending user acceptance");
   expect(milestones[7]?.status).toBe("Implemented · pending user acceptance");
   expect(milestones[8]?.status).toBe("Implemented · pending user acceptance");
-  expect(milestones.slice(9).every((m) => m.status === "Planned")).toBe(true);
+  expect(milestones[9]?.status).toBe("Implemented · pending user acceptance");
   expect(html).toContain("The memory engine runs in Node.js");
-  expect(html.match(/>Planned</g)).toHaveLength(1);
+  expect(html).not.toContain(">Planned<");
 });
 it.each([
   "",

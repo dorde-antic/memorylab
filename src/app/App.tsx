@@ -1,4 +1,4 @@
-import { useRef, useState, useReducer, useMemo } from "react";
+import { useEffect, useRef, useState, useReducer, useMemo } from "react";
 import { parseAddress, type Config, type Diagnostic } from "../core";
 import { milestones } from "./roadmap";
 import { Architecture } from "./Architecture.tsx";
@@ -36,6 +36,8 @@ export function Workspace({ lab }: { lab: Playground }) {
   const [selected, select] = useState(0);
   const [replay, setReplay] = useState(false);
   const [modal, setModal] = useState<"guide" | "config">();
+  const content = useRef<HTMLElement>(null);
+  const writeField = useRef<HTMLInputElement>(null);
   const addressField = useRef<HTMLInputElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const levelIndex = useMemo(
@@ -54,9 +56,11 @@ export function Workspace({ lab }: { lab: Playground }) {
         ? event.address
         : trace.operation.address
       : preview;
+  useEffect(() => {
+    if (modal && !dialog.current?.open) dialog.current?.showModal();
+  }, [modal]);
   function open(kind: "guide" | "config") {
     setModal(kind);
-    dialog.current?.showModal();
   }
   function close() {
     dialog.current?.close();
@@ -90,6 +94,9 @@ export function Workspace({ lab }: { lab: Playground }) {
   }
   return (
     <div id="overview">
+      <button className="skip" onClick={() => content.current?.focus()}>
+        Skip to main content
+      </button>
       <header>
         <div className="wrap bar">
           <a className="brand" href="#overview">
@@ -101,7 +108,11 @@ export function Workspace({ lab }: { lab: Playground }) {
             <a href="#roadmap">Roadmap</a>
           </nav>
           <div className="actions">
-            <button className="quiet" onClick={() => open("guide")}>
+            <button
+              className="quiet"
+              aria-haspopup="dialog"
+              onClick={() => open("guide")}
+            >
               <Icon name="guide" />
               Quick guide
             </button>
@@ -112,7 +123,7 @@ export function Workspace({ lab }: { lab: Playground }) {
           </div>
         </div>
       </header>
-      <main className="wrap">
+      <main className="wrap" tabIndex={-1} ref={content}>
         <div className="lab">
           <h1 className="sr">Memory architecture playground</h1>
           <section className="panel command" aria-label="Memory operation">
@@ -121,7 +132,10 @@ export function Workspace({ lab }: { lab: Playground }) {
                 ev.preventDefault();
                 const failure = lab.execute(input);
                 setError(failure);
-                if (!failure) {
+                if (failure) {
+                  if (failure.field === "value") writeField.current?.focus();
+                  else addressField.current?.focus();
+                } else {
                   const visited = lab.selected?.events.some(
                     (e) => levelOf(e) === level?.id,
                   );
@@ -133,7 +147,7 @@ export function Workspace({ lab }: { lab: Playground }) {
             >
               <div className="op-choice">
                 <span>Operation</span>
-                <div className="switch">
+                <div className="switch" role="group" aria-label="Operation">
                   {(["read", "write"] as const).map((kind) => (
                     <button
                       type="button"
@@ -154,6 +168,9 @@ export function Workspace({ lab }: { lab: Playground }) {
                   autoComplete="off"
                   spellCheck={false}
                   aria-invalid={error?.field === "address"}
+                  aria-describedby={
+                    error?.field === "address" ? "operation-error" : undefined
+                  }
                   placeholder="Decimal or 0x hex"
                   value={input.address}
                   onChange={(e) => edit({ address: e.target.value })}
@@ -177,7 +194,11 @@ export function Workspace({ lab }: { lab: Playground }) {
                   Write value
                   <input
                     className="mono"
+                    ref={writeField}
                     aria-invalid={error?.field === "value"}
+                    aria-describedby={
+                      error?.field === "value" ? "operation-error" : undefined
+                    }
                     value={input.value}
                     onChange={(e) => edit({ value: e.target.value })}
                   />
@@ -206,7 +227,7 @@ export function Workspace({ lab }: { lab: Playground }) {
               </span>
             </div>
             {error && (
-              <div role="alert">
+              <div id="operation-error" role="alert">
                 {error.field} — {error.message}
               </div>
             )}

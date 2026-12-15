@@ -705,7 +705,8 @@ main:has(#roadmap:target) .lab {
   margin-left: auto;
   font-size: 12px;
   color: var(--muted);
-  white-space: nowrap;
+  white-space: normal;
+  text-align: right;
 }
 #roadmap a {
   display: inline-block;
@@ -959,4 +960,66 @@ select,
   .switch button {
     padding: 0 3px;
   }
+}
+
+.skip {
+  position: absolute;
+  z-index: 5;
+  left: 8px;
+  top: 8px;
+  background: white;
+  border-radius: 8px;
+  padding: 12px;
+  transform: translateY(-150%);
+}
+.skip:focus {
+  transform: none;
+}
+:where(button, input, select, textarea, summary, [tabindex]) {
+  scroll-margin-block: 16px;
+}
+dialog :where(button, input, select, textarea, [tabindex]) {
+  scroll-margin-top: 90px;
+}
+#roadmap summary,
+.performance details,
+.command [role="alert"] {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  #roadmap {
+    padding: 16px;
+  }
+  #roadmap summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px 10px;
+  }
+  #roadmap summary span:last-child {
+    grid-column: 2;
+    margin: 0;
+    text-align: left;
+  }
+  .experiment :is(input, textarea, select) {
+    font-size: 16px;
+  }
+  .experiment .run-actions button {
+    white-space: normal;
+    height: auto;
+    min-height: 38px;
+    max-width: 100%;
+  }
+  .command .result {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.recovery {
+  display: grid;
+  padding: 24px;
+  gap: 14px;
+  margin: 10vh auto;
+  max-width: 580px;
+}
+.recovery button {
+  justify-self: start;
 }

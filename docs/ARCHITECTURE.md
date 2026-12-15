@@ -67,3 +67,9 @@ A next-line fetch uses the same service path after the demand. Reports label ext
 lessons.ts holds lesson content and paired input presets. learning.ts coordinates the public engine APIs, derives explanations and grades exact counts. Learn.tsx owns a separate draft, prediction and feedback. Configurations can be copied from the playground or edited through Architecture. No lesson command mutates the live controller. Editing inputs clears the answer and share link.
 
 prepareNuma exposes the validation and workload preparation used by runNuma without constructing cache state or executing demands. The fragment decoder uses it for routed links and prepareWorkload for ordinary comparisons. See [ADR 0010](decisions/0010-guided-experiments.md) and [lesson authoring](LESSONS.md).
+
+## M9 · Release boundary
+
+config-file.ts validates an explicit architecture envelope and uses the public validator before the editor converts it to a draft. Architecture.tsx handles loading, feedback and explicit commit. download.ts owns Blob URLs and cleanup. Recovery.tsx contains render failures and offers an explicit cold restart. Validation and file errors remain local to the relevant form.
+
+The simulation stays free of browser dependencies. examples/profile.ts measures host time outside the engine. examples/smoke.ts opens ephemeral loopback previews and verifies actual asset bytes. See [ADR 0011](decisions/0011-release.md) and [the runbook](RELEASE.md).
